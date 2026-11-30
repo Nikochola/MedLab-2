@@ -6,6 +6,7 @@ import { ArrowLeft, Users, Calendar, Hash } from "lucide-react"
 
 import { supabaseAdmin, hasSupabaseServiceRole } from "@/server/supabaseAdmin"
 import { requireMedlabTeamAccess } from "@/server/internal/medlabTeam"
+import { deleteInstitutionData } from "@/server/institution/dataLifecycle"
 
 export const dynamic = "force-dynamic"
 
@@ -76,10 +77,13 @@ async function getSuccessProfile(institutionId: string) {
 
 export default async function InstitutionDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }> | { id: string }
+  searchParams?: Record<string, string | undefined>
 }) {
   const resolvedParams = params instanceof Promise ? await params : params
+  const resolvedSearch = searchParams || {}
   const institution = await getInstitution(resolvedParams.id)
 
   if (!institution) notFound()
@@ -106,6 +110,24 @@ export default async function InstitutionDetailPage({
     if (role === "EDUCATOR")
       return { bg: "#F5F3FF", text: "#5B21B6", border: "#DDD6FE" }
     return { bg: "#F0FDF4", text: "#065F46", border: "#A7F3D0" }
+  }
+
+  async function deleteInstitutionAction(formData: FormData) {
+    "use server"
+    const { session } = await requireMedlabTeamAccess("/admin/institutions")
+    const institutionId = String(formData.get("institution_id") || "")
+    const typedName = String(formData.get("confirm_name") || "").trim()
+    const target = await getInstitution(institutionId)
+    if (!target) notFound()
+    if (typedName !== String(target.name).trim()) {
+      redirect(`/admin/institutions/${institutionId}?delete=name-mismatch#delete`)
+    }
+    const receipt = await deleteInstitutionData(institutionId, {
+      deletedBy: session.user?.email || session.user?.id || "MedLab team",
+      deleteAccounts: formData.get("delete_accounts") === "on",
+    })
+    revalidatePath("/admin/institutions")
+    redirect(`/admin/institutions?deleted=${encodeURIComponent(receipt.institution.name)}&accounts=${receipt.accounts_deleted}`)
   }
 
   async function updateGrowthOperationsAction(formData: FormData) {
@@ -354,6 +376,41 @@ export default async function InstitutionDetailPage({
           </div>
         </details>
       )}
+      <section id="delete" className="rounded-[12px] p-6" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
+        <h3 className="text-sm font-bold" style={{ color: "#0E0F12" }}>Data</h3>
+        <p className="mt-1 text-xs leading-5" style={{ color: "#6B6A65" }}>
+          Export everything this institution has in MedLab as one JSON file, or delete it permanently when a school leaves or asks.
+        </p>
+        <a
+          href={`/api/admin/institutions/${institution.id}/export`}
+          className="mt-4 inline-flex h-9 items-center rounded-[9px] px-3 text-xs font-semibold"
+          style={{ border: "1.5px solid #E8E6DF", color: "#0E0F12" }}
+        >
+          Export all data
+        </a>
+
+        <form action={deleteInstitutionAction} className="mt-6 space-y-3 rounded-[10px] p-4" style={{ backgroundColor: "#FFF5F3", border: "1px solid #F0C4BD" }}>
+          <input type="hidden" name="institution_id" value={institution.id} />
+          <p className="text-xs font-semibold" style={{ color: "#B42318" }}>Delete this institution</p>
+          <p className="text-xs leading-5" style={{ color: "#6B6A65" }}>
+            Removes its courses, assignments, attempts, invites, integrations and memberships. This cannot be undone, so export first.
+          </p>
+          <label className="flex items-start gap-2 text-xs" style={{ color: "#252521" }}>
+            <input type="checkbox" name="delete_accounts" defaultChecked className="mt-0.5" />
+            Also delete people&apos;s accounts, except anyone in another institution or with their own paid plan
+          </label>
+          <label className="block text-xs" style={{ color: "#252521" }}>
+            Type <strong>{institution.name}</strong> to confirm
+            <input name="confirm_name" required autoComplete="off" className="mt-1 block h-9 w-full rounded-[8px] px-3 text-sm" style={{ border: "1.5px solid #E8E6DF" }} />
+          </label>
+          {resolvedSearch.delete === "name-mismatch" ? (
+            <p className="text-xs font-medium" style={{ color: "#B42318" }}>The name didn&apos;t match, so nothing was deleted.</p>
+          ) : null}
+          <button className="inline-flex h-9 items-center rounded-[9px] px-3 text-xs font-semibold text-white" style={{ backgroundColor: "#B42318" }}>
+            Delete permanently
+          </button>
+        </form>
+      </section>
     </div>
   )
 }

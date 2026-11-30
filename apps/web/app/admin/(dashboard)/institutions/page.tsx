@@ -37,12 +37,18 @@ async function getMemberCounts(institutionIds: string[]) {
   return counts
 }
 
-export default async function InstitutionsPage() {
+export default async function InstitutionsPage({ searchParams }: { searchParams?: Record<string, string | undefined> }) {
+  const deletedName = searchParams?.deleted
   const institutions = await getInstitutions()
   const memberCounts = await getMemberCounts(institutions.map((i: any) => i.id))
 
   return (
     <div className="mx-auto max-w-5xl px-8 py-8 space-y-6">
+      {deletedName ? (
+        <p className="rounded-[10px] px-4 py-3 text-sm" style={{ backgroundColor: "#ECFDF5", color: "#065F46", border: "1px solid #A7F3D0" }}>
+          {deletedName} was deleted, along with {searchParams?.accounts || "0"} account{searchParams?.accounts === "1" ? "" : "s"}.
+        </p>
+      ) : null}
       <div>
         <p
           className="text-xs font-semibold uppercase"
