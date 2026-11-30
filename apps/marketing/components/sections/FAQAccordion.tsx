@@ -25,7 +25,7 @@ function FAQItem({ q, a, open, onClick }: { q: string; a: string; open: boolean;
   }, [open])
 
   return (
-    <div style={{ borderBottom: "1px solid #E8E6DF" }}>
+    <div style={{ borderBottom: "1px solid #E6E8EC" }}>
       <button
         onClick={onClick}
         className="flex w-full items-center justify-between text-left"
@@ -56,7 +56,7 @@ export function FAQAccordion({ items, title = "Common questions" }: { items: FAQ
       <h2 style={{ fontWeight: 700, fontSize: "clamp(24px, 3vw, 36px)", color: "#0E0F12", letterSpacing: "-0.03em", margin: "0 0 8px" }}>
         {title}
       </h2>
-      <div style={{ borderTop: "1px solid #E8E6DF", marginTop: 24 }}>
+      <div style={{ borderTop: "1px solid #E6E8EC", marginTop: 24 }}>
         {items.map(({ q, a }, i) => (
           <FAQItem
             key={q}

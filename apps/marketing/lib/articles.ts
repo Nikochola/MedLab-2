@@ -46,8 +46,8 @@ export type Article = ArticleIdea & {
 
 const commonLinks = {
   students: { label: "For Students", href: "/" },
-  institutions: { label: "For Institutions", href: "/institutions" },
-  pricing: { label: "Pricing", href: "/pricing" },
+  institutions: { label: "MedLab for medical schools", href: "/" },
+  pricing: { label: "Student plans", href: "/students#pricing" },
   about: { label: "About MedLab", href: "/about" },
 }
 
@@ -1014,16 +1014,6 @@ export const articles: Article[] = [
     sources: [sourceLibrary.onlineCaseBasedLearning, sourceLibrary.virtualPatientsJmir, sourceLibrary.caseBasedReview, sourceLibrary.aiSimPatientsNature],
   },
 ]
-
-export const articleIdeas: ArticleIdea[] = articles.map((article) => ({
-  title: article.title,
-  primaryKeyword: article.primaryKeyword,
-  searchIntent: article.searchIntent,
-  readerProblem: article.readerProblem,
-  businessValue: article.businessValue,
-  suggestedCta: article.suggestedCta,
-  internalLinkTargets: article.internalLinkTargets,
-}))
 
 export function getArticleBySlug(slug: string) {
   return articles.find((article) => article.slug === slug)

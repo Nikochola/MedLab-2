@@ -16,7 +16,7 @@ const buttonVariants = cva(
                     "bg-secondary text-secondary-foreground border border-border rounded-[9px] hover:bg-secondary/80 shadow-none active:translate-y-0",
                 // Light button — use on light backgrounds
                 outline:
-                    "bg-[#F8F7F2] text-[#0E0F12] border-[1.5px] border-[#D8D5CC] shadow-[0_3px_0_#D8D5CC] rounded-[9px] hover:bg-[#F0EDE6]",
+                    "bg-[#FFFFFF] text-[#0E0F12] border-[1.5px] border-[#D8D5CC] shadow-[0_3px_0_#D8D5CC] rounded-[9px] hover:bg-[#F5F6F8]",
                 // Translucent white — use on dark (#0E0F12) backgrounds
                 "ghost-dark":
                     "bg-white/[0.06] text-white/75 border-[1.5px] border-white/[0.12] rounded-[9px] hover:bg-white/10 shadow-none active:shadow-none active:translate-y-0",

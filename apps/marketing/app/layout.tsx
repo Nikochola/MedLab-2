@@ -60,7 +60,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${instrumentSans.variable} scroll-smooth`}>
-      <body className="antialiased" style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", fontFamily: "var(--font-instrument-sans), system-ui, sans-serif" }}>
+      <body className="antialiased" style={{ backgroundColor: "#FFFFFF", color: "#0E0F12", fontFamily: "var(--font-instrument-sans), system-ui, sans-serif" }}>
         <Script
           defer
           data-website-id="dfid_GOAXYCcC4YzgRGLJFgj8q"

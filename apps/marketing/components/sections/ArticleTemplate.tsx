@@ -41,7 +41,7 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
   }
 
   return (
-    <div style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
+    <div style={{ backgroundColor: "#FFFFFF", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -66,7 +66,7 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
                   {article.excerpt}
                 </p>
               </div>
-              <aside style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 16, padding: 22, alignSelf: "start" }}>
+              <aside style={{ background: "#fff", border: "1.5px solid #E6E8EC", borderRadius: 16, padding: 22, alignSelf: "start" }}>
                 <p style={{ fontSize: 12, fontWeight: 700, color: "#9B9A94", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 14px" }}>
                   In This Guide
                 </p>
@@ -84,7 +84,7 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
 
         <section className="px-5 md:px-[80px]" style={{ paddingBottom: 80 }}>
           <div className="grid gap-8 md:grid-cols-[minmax(0,720px)_280px]" style={{ maxWidth: 1040, margin: "0 auto", alignItems: "start" }}>
-            <article style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 20, padding: "clamp(28px, 5vw, 56px)" }}>
+            <article style={{ background: "#fff", border: "1.5px solid #E6E8EC", borderRadius: 20, padding: "clamp(28px, 5vw, 56px)" }}>
               {article.sections.map((section) => (
                 <section key={section.id} id={section.id} style={{ scrollMarginTop: 96, marginBottom: 44 }}>
                   <h2 style={{ fontSize: "clamp(26px, 3vw, 36px)", fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.12, margin: "0 0 18px" }}>
@@ -107,13 +107,13 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
                 </section>
               ))}
 
-              <section style={{ borderTop: "1px solid #E8E6DF", paddingTop: 36, marginTop: 8 }}>
+              <section style={{ borderTop: "1px solid #E6E8EC", paddingTop: 36, marginTop: 8 }}>
                 <h2 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.035em", margin: "0 0 20px" }}>
                   FAQ
                 </h2>
                 <div className="flex flex-col gap-4">
                   {article.faqs.map((faq) => (
-                    <div key={faq.question} style={{ background: "#F8F7F2", border: "1px solid #E8E6DF", borderRadius: 12, padding: 20 }}>
+                    <div key={faq.question} style={{ background: "#FFFFFF", border: "1px solid #E6E8EC", borderRadius: 12, padding: 20 }}>
                       <h3 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-0.02em", margin: "0 0 8px" }}>
                         {faq.question}
                       </h3>
@@ -125,7 +125,7 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
                 </div>
               </section>
 
-              <section style={{ borderTop: "1px solid #E8E6DF", paddingTop: 32, marginTop: 36 }}>
+              <section style={{ borderTop: "1px solid #E6E8EC", paddingTop: 32, marginTop: 36 }}>
                 <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", margin: "0 0 16px" }}>
                   Sources
                 </h2>
@@ -154,9 +154,9 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
                 </Button>
               </div>
 
-              <div style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 16, padding: 22 }}>
+              <div style={{ background: "#fff", border: "1.5px solid #E6E8EC", borderRadius: 16, padding: 22 }}>
                 <p style={{ fontSize: 12, fontWeight: 700, color: "#9B9A94", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 14px" }}>
-                  Internal Links
+                  Related on MedLab
                 </p>
                 <div className="flex flex-col gap-3">
                   {article.internalLinkTargets.map((link) => (
@@ -167,21 +167,11 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
                 </div>
               </div>
 
-              <div style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 16, padding: 22 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, color: "#9B9A94", letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 14px" }}>
-                  Image Ideas
-                </p>
-                {article.imageSuggestions.map((image) => (
-                  <p key={image.alt} style={{ color: "#6B6A65", fontSize: 13, lineHeight: 1.55, margin: 0 }}>
-                    {image.alt}
-                  </p>
-                ))}
-              </div>
             </aside>
           </div>
         </section>
 
-        <section className="px-5 md:px-[80px]" style={{ background: "#F0EDE6", paddingTop: 72, paddingBottom: 72 }}>
+        <section className="px-5 md:px-[80px]" style={{ background: "#F5F6F8", paddingTop: 72, paddingBottom: 72 }}>
           <div style={{ maxWidth: 1040, margin: "0 auto" }}>
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4" style={{ marginBottom: 28 }}>
               <h2 style={{ fontSize: "clamp(28px, 3.5vw, 44px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.1, margin: 0 }}>
@@ -193,7 +183,7 @@ export function ArticleTemplate({ article, relatedArticles }: { article: Article
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {relatedArticles.map((related) => (
-                <Link key={related.slug} href={`/blog/${related.slug}`} style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 16, padding: 22, textDecoration: "none" }}>
+                <Link key={related.slug} href={`/blog/${related.slug}`} style={{ background: "#fff", border: "1.5px solid #E6E8EC", borderRadius: 16, padding: 22, textDecoration: "none" }}>
                   <p style={{ color: "#9B9A94", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 12px" }}>
                     {related.category}
                   </p>

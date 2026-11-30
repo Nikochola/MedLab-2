@@ -29,3 +29,6 @@ export function buildInstitutionUrl(pathname: string) {
 export function buildStudentAppUrl(pathname: string) {
   return `${getStudentAppOrigin()}${pathname.startsWith("/") ? pathname : `/${pathname}`}`
 }
+
+// Single demo-booking link used across the site.
+export const DEMO_BOOKING_URL = process.env.NEXT_PUBLIC_CAL_BOOKING_URL || "https://cal.com/medlab"

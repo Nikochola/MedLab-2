@@ -3,11 +3,11 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
-import { articleIdeas, articles } from "@/lib/articles"
+import { articles } from "@/lib/articles"
 
 export const metadata: Metadata = {
   title: "Clinical Reasoning Blog",
-  description: "SEO articles and practical guides for clinical reasoning, ECG interpretation, X-ray practice, OSCE prep, and medical education.",
+  description: "Practical guides on clinical reasoning, ECG interpretation, chest X-ray practice, OSCE preparation and medical education.",
   alternates: {
     canonical: "/blog",
   },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <div style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
+    <div style={{ backgroundColor: "#FFFFFF", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
       <SharedNavbar active="Blog" />
 
       <main>
@@ -46,7 +46,7 @@ export default function BlogPage() {
               <Link
                 key={article.slug}
                 href={`/blog/${article.slug}`}
-                style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 20, padding: 28, textDecoration: "none" }}
+                style={{ background: "#fff", border: "1.5px solid #E6E8EC", borderRadius: 20, padding: 28, textDecoration: "none" }}
               >
                 <p style={{ color: "#9B9A94", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 16px" }}>
                   {article.category}
@@ -65,45 +65,6 @@ export default function BlogPage() {
           </div>
         </section>
 
-        <section className="px-5 md:px-[80px]" style={{ background: "#F0EDE6", paddingTop: 72, paddingBottom: 72 }}>
-          <div style={{ maxWidth: 1040, margin: "0 auto" }}>
-            <h2 style={{ fontSize: "clamp(28px, 3.5vw, 44px)", fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1.1, margin: "0 0 28px" }}>
-              SEO article ideas and search intent
-            </h2>
-            <div className="grid gap-4">
-              {articleIdeas.map((idea, index) => (
-                <div key={idea.title} style={{ background: "#fff", border: "1.5px solid #E8E6DF", borderRadius: 16, padding: 24 }}>
-                  <p style={{ color: "#0066FF", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", margin: "0 0 8px" }}>
-                    IDEA {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 style={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.025em", margin: "0 0 12px" }}>
-                    {idea.title}
-                  </h3>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>Keyword:</strong> {idea.primaryKeyword}
-                    </p>
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>CTA:</strong> {idea.suggestedCta}
-                    </p>
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>Intent:</strong> {idea.searchIntent}
-                    </p>
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>Reader problem:</strong> {idea.readerProblem}
-                    </p>
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>Business value:</strong> {idea.businessValue}
-                    </p>
-                    <p style={{ color: "#3D3C38", fontSize: 14, lineHeight: 1.6, margin: 0 }}>
-                      <strong>Internal links:</strong> {idea.internalLinkTargets.map((link) => link.label).join(", ")}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
       </main>
 
       <SharedFooter />

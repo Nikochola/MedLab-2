@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RhythmLab wordmark</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; font-family: system-ui, sans-serif; }
+  #anim { width: min(900px, 92vw); aspect-ratio: 1200 / 320; }
+  button { margin-top: 24px; font: 600 14px system-ui; padding: 10px 18px; border-radius: 9px; border: 1.5px solid #D8D5CC; background: #fff; cursor: pointer; }
+  .wrap { display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="anim"></div>
+  <button id="replay" type="button">Replay</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+  const anim = lottie.loadAnimation({ container: document.getElementById("anim"), renderer: "svg", loop: false, autoplay: true, path: "rhythmlab-wordmark.json" });
+  document.getElementById("replay").onclick = () => anim.goToAndPlay(0, true);
+  window.__anim = anim;
+</script>
+</body>
+</html>

@@ -1,615 +1,547 @@
+import type { Metadata } from "next"
 import Link from "next/link"
+import { Suspense } from "react"
+import { SEMESTER_TEMPLATES } from "@medlab/curriculum"
 import { Button } from "@/components/ui/button"
-import { buildStudentAppUrl } from "./lib/runtimeUrls"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
-import { FadeUp } from "@/components/motion/FadeUp"
-import { InView } from "@/components/motion/InView"
+import { FAQAccordion } from "@/components/sections/FAQAccordion"
+import { MonitorStrip } from "@/components/ecg/MonitorStrip"
+import { ProductShot, type Shot } from "@/components/portal/PortalReplica"
+import { XrayFilm } from "@/components/radiology/XrayFilm"
+import { RadiologyViewer } from "@/components/radiology/RadiologyViewer"
+import { RequestAccessDialog } from "./components/RequestAccessDialog"
+import { DEMO_BOOKING_URL } from "./lib/runtimeUrls"
 
-// ─── Shared icons ─────────────────────────────────────────────────────────────
+export const metadata: Metadata = {
+  title: { absolute: "MedLab | The clinical reasoning platform for medical schools" },
+  description:
+    "Clinical reasoning practice for your whole cohort: clinician-reviewed cases, unlimited ECGs from RhythmLab, and a faculty portal that turns every attempt into evidence.",
+  alternates: { canonical: "/" },
+}
 
-function CheckIcon() {
+const outlineClass =
+  "inline-flex items-center justify-center whitespace-nowrap font-semibold transition-all bg-white text-[#0E0F12] border-[1.5px] border-[#D8D5CC] shadow-[0_3px_0_#D8D5CC] rounded-[9px] hover:bg-[#F4F6FA] active:translate-y-[3px] active:shadow-none px-[30px] py-[13px] text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2"
+
+const primaryClass =
+  "inline-flex w-full items-center justify-center whitespace-nowrap font-semibold transition-all bg-[#0066FF] text-white border-[1.5px] border-[#0047CC] shadow-[0_3px_0_#0047CC] rounded-[9px] hover:brightness-110 active:translate-y-[3px] active:shadow-none px-[30px] py-[13px] text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0066FF] focus-visible:ring-offset-2"
+
+function PilotButton({ label = "Start a semester pilot", openFromQuery = false, className = outlineClass }: { label?: string; openFromQuery?: boolean; className?: string }) {
   return (
-    <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
-      <path d="M1.5 4.5L3.5 6.5L7.5 2.5" stroke="#0066FF" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <Suspense fallback={<span className={className}>{label}</span>}>
+      <RequestAccessDialog intent="pilot" triggerLabel={label} triggerClassName={className} openFromQuery={openFromQuery} />
+    </Suspense>
   )
 }
 
+function Actions({ openFromQuery = false }: { openFromQuery?: boolean }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+      <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+      <PilotButton openFromQuery={openFromQuery} />
+    </div>
+  )
+}
+
+const wrap = "mx-auto w-full max-w-[1200px] px-5 md:px-10"
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
 function Hero() {
   return (
-    <section
-      className="flex flex-col items-center text-center px-5 md:px-[80px]"
-      style={{ paddingTop: 100, paddingBottom: 80 }}
-    >
-
-      {/* Headline */}
-      <FadeUp delay={0.08}>
-        <div className="flex flex-col items-center mb-6" style={{ maxWidth: 820 }}>
-          <h1
-            style={{
-              fontWeight: 700,
-              fontSize: "clamp(52px, 6vw, 80px)",
-              color: "#0E0F12",
-              letterSpacing: "-0.04em",
-              lineHeight: 1.05,
-              margin: 0,
-            }}
-          >
-            Learn Medicine
-          </h1>
-          <h1
-            style={{
-              fontWeight: 700,
-              fontSize: "clamp(52px, 6vw, 80px)",
-              color: "#0066FF",
-              letterSpacing: "-0.04em",
-              lineHeight: 1.05,
-              margin: 0,
-            }}
-          >
-            by Solving Cases
-          </h1>
-        </div>
-      </FadeUp>
-
-      {/* Subtext */}
-      <FadeUp delay={0.16}>
-        <p
-          className="mb-12"
-          style={{ fontSize: 20, fontWeight: 400, color: "#6B6A65", lineHeight: 1.55, maxWidth: 520, letterSpacing: "-0.02em" }}
+    <section>
+      <div className={`${wrap} flex flex-col items-center pb-14 pt-14 text-center md:pb-16 md:pt-20`}>
+        <Link
+          href="/rhythmlab"
+          className="inline-flex items-center gap-3 rounded-full border border-[#E3E6EB] bg-white py-1.5 pl-1.5 pr-2 text-[14px] text-[#0E0F12] transition-colors hover:bg-[#F7F8FA] md:text-[15px]"
         >
-          Train with interactive ECGs, X-rays, and patient scenarios designed to build real diagnostic confidence.
+          <span className="rounded-full bg-[#EAF1FF] px-2.5 py-1 text-[13px] font-semibold text-[#0066FF]">New</span>
+          <span className="font-semibold">RhythmLab</span>
+          <span className="hidden text-[#6B6A65] sm:inline">Unlimited 12-lead ECGs</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F4F6FA]" aria-hidden="true"><ArrowUpRight /></span>
+        </Link>
+        <h1 className="m-0 mt-8 max-w-[15ch] text-balance text-[clamp(42px,6.4vw,88px)] font-bold leading-[0.98] tracking-[-0.05em] text-[#0E0F12]">
+          Clinical reasoning, practised by every student.
+        </h1>
+        <p className="m-0 mt-6 max-w-[54ch] text-[18px] leading-[1.6] text-[#4A4A48] md:text-[19px]">
+          Clinician-reviewed cases, unlimited ECGs, chest radiology and a faculty portal that turns every attempt into evidence of how your students reason.
         </p>
-      </FadeUp>
-
-      {/* CTAs */}
-      <FadeUp delay={0.24}>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
-          <Button asChild>
-            <Link href={buildStudentAppUrl("/student/signup")}>Start Learning Free</Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link href="/institutions">For Institutions</Link>
-          </Button>
+        <div className="mt-9">
+          <Actions openFromQuery />
         </div>
-      </FadeUp>
-
-      {/* Disclaimer */}
-      <FadeUp delay={0.3}>
-        <p style={{ fontSize: 13, fontWeight: 400, color: "#9B9A94" }}>
-          No credit card required · Free forever for students
-        </p>
-      </FadeUp>
+      </div>
+      <HeroCards />
     </section>
   )
 }
 
-// ─── Hero UI Preview ──────────────────────────────────────────────────────────
+// ─── Hero cards: the product, one surface per card ────────────────────────────
 
-function HeroPreview() {
+const card = "relative flex flex-col overflow-hidden rounded-[28px] bg-[#F4F6FA]"
+
+function ArrowUpRight() {
   return (
-    <InView className="px-5 md:px-[80px]">
-    <div
-      className="mx-auto flex overflow-hidden"
-      style={{
-        maxWidth: 1280,
-        background: "#EEF3FF",
-        border: "1.5px solid #C7D9FF",
-        borderRadius: 20,
-      }}
-    >
-      {/* ECG Panel */}
-      <div
-        className="flex-1 flex flex-col gap-5"
-        style={{ padding: "32px 36px", borderRight: "1px solid #C7D9FF" }}
-      >
-        {/* Patient header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div style={{ width: 9, height: 9, background: "#22C55E", borderRadius: "50%" }} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#0E0F12" }}>Patient: Male, 58</span>
-          </div>
-          <span style={{ fontSize: 12, fontWeight: 500, color: "#6B6A65" }}>HR 88 · BP 142/90 · SpO₂ 96%</span>
-        </div>
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  )
+}
 
-        {/* ECG dark display */}
-        <div
-          className="flex-1 flex flex-col justify-center gap-3"
-          style={{ background: "#0E0F12", borderRadius: 12, padding: "20px 24px" }}
-        >
-          <svg width="100%" height="72" viewBox="0 0 680 72" preserveAspectRatio="none">
-            <defs>
-              <pattern id="ecg-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1a3a2a" strokeWidth="0.5" />
-              </pattern>
-            </defs>
-            <rect width="680" height="72" fill="url(#ecg-grid)" />
-            <polyline
-              points="0,36 30,36 40,34 50,38 60,8 70,64 80,36 110,36 140,36 150,34 160,38 170,8 180,64 190,36 220,36 250,36 260,34 270,38 280,8 290,64 300,36 330,36 360,36 370,34 380,38 390,8 400,64 410,36 440,36 470,36 480,34 490,38 500,8 510,64 520,36 550,36 580,36 590,34 600,38 610,8 620,64 630,36 680,36"
-              fill="none"
-              stroke="#0066FF"
-              strokeWidth="1.5"
-            />
-          </svg>
-          <div className="flex items-center gap-2">
-            <span style={{ fontSize: 10, fontWeight: 600, color: "#3B82F6", letterSpacing: "0.08em" }}>LEAD II</span>
-            <span style={{ fontSize: 10, fontWeight: 400, color: "#6B6A65" }}>25mm/s · 10mm/mV</span>
-          </div>
+function CardFooter({ label, href }: { label: string; href: string }) {
+  return (
+    <div className="relative z-[1] flex items-center justify-between px-6 pb-5 pt-4 md:px-7 md:pb-6">
+      <span className="text-[19px] font-semibold tracking-[-0.02em] text-[#0E0F12]">{label}</span>
+      <Link href={href} className="group inline-flex items-center gap-1.5 text-[17px] font-medium text-[#0E0F12] hover:text-[#0066FF]">
+        Explore
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </Link>
+    </div>
+  )
+}
+
+const EXCHANGE: { from: "student" | "attending"; text: string }[] = [
+  { from: "attending", text: "Heart rate 38, BP 96/58, two falls this week. What does the strip show?" },
+  { from: "student", text: "P waves march through. No relationship to the QRS." },
+  { from: "attending", text: "So what is your diagnosis, and what do you do first?" },
+  { from: "student", text: "Complete heart block. Pads on, atropine, prepare to pace." },
+  { from: "attending", text: "Good. Why might atropine not work here?" },
+]
+
+function CasesCard() {
+  return (
+    <div className={`${card} h-[420px]`}>
+      <div className="relative flex-1 overflow-hidden">
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 px-5 pb-2 md:px-6">
+          {EXCHANGE.map((line, i) => (
+            <p
+              key={i}
+              className={`m-0 max-w-[85%] rounded-[18px] px-4 py-2.5 text-[14.5px] leading-[1.45] ${line.from === "student" ? "self-end bg-[#0066FF] text-white" : "self-start bg-white text-[#0E0F12]"}`}
+            >
+              {line.text}
+            </p>
+          ))}
         </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#F4F6FA] to-transparent" />
       </div>
+      <CardFooter label="Cases" href="/curriculum" />
+    </div>
+  )
+}
 
-      {/* AI Chat Panel */}
-      <div className="hidden md:flex flex-col gap-4" style={{ width: 360, flexShrink: 0, padding: "28px 32px" }}>
-        {/* Panel header */}
-        <div className="flex items-center gap-2 mb-1">
-          <div
-            style={{
-              width: 26, height: 26, background: "#0066FF", borderRadius: "50%",
-              display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-            }}
-          >
-            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-              <circle cx="6.5" cy="6.5" r="4.5" stroke="white" strokeWidth="1.4" />
-              <path d="M6.5 4V6.5L8 8" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
-            </svg>
-          </div>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#0E0F12" }}>AI Attending</span>
-          <div
-            className="ml-auto"
-            style={{ background: "#DCFCE7", borderRadius: 100, padding: "3px 10px" }}
-          >
-            <span style={{ fontSize: 11, fontWeight: 600, color: "#15803D" }}>Online</span>
-          </div>
-        </div>
+function RhythmCard() {
+  return (
+    <div className={`${card} h-[420px]`}>
+      <div className="flex items-center justify-between px-6 pt-5 text-[14px] md:px-7">
+        <span className="flex items-center gap-2 font-semibold text-[#0E0F12]">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#E0245E]" aria-hidden="true" />
+          Live tracing
+        </span>
+        <span className="text-[#6B6A65]">Generated, never repeated</span>
+      </div>
+      <div className="mx-4 mt-4 flex-1 overflow-hidden rounded-[18px] bg-[#FDE8EB]">
+        <MonitorStrip height={276} />
+      </div>
+      <CardFooter label="RhythmLab" href="/rhythmlab" />
+    </div>
+  )
+}
 
-        {/* Chat bubbles */}
-        <div
-          style={{
-            background: "#0066FF",
-            borderRadius: "14px 14px 14px 4px",
-            padding: "12px 15px",
-          }}
-        >
-          <p style={{ fontSize: 13, fontWeight: 400, color: "#fff", lineHeight: 1.55, margin: 0 }}>
-            What do you notice about the PR interval here? Consider the AV node.
-          </p>
-        </div>
-        <div
-          style={{
-            background: "#fff",
-            border: "1px solid #E8E6DF",
-            borderRadius: "14px 14px 4px 14px",
-            padding: "12px 15px",
-          }}
-        >
-          <p style={{ fontSize: 13, fontWeight: 400, color: "#0E0F12", lineHeight: 1.55, margin: 0 }}>
-            The PR interval looks prolonged — first-degree AV block?
-          </p>
-        </div>
-        <div
-          style={{
-            background: "#0066FF",
-            borderRadius: "14px 14px 14px 4px",
-            padding: "12px 15px",
-          }}
-        >
-          <p style={{ fontSize: 13, fontWeight: 400, color: "#fff", lineHeight: 1.55, margin: 0 }}>
-            Exactly. Now — what&apos;s the clinical significance given his current medications?
-          </p>
-        </div>
+const REPORT = [
+  { label: "Completed", value: "138 of 150 students" },
+  { label: "Average score", value: "81%, up from 64%" },
+  { label: "Flagged", value: "9 below threshold" },
+]
+
+function ReportCard() {
+  return (
+    <div className={`${card} h-[420px]`}>
+      <div className="flex flex-1 flex-col justify-end gap-4 px-5 pb-2 md:px-6">
+        <p className="m-0 max-w-[92%] rounded-[18px] bg-white px-4 py-3 text-[15px] leading-[1.45] text-[#0E0F12]">
+          Week 4 of the ECG block closed on Friday. Nine students are below threshold on recognising urgency.
+        </p>
+        <p className="m-0 flex items-center justify-center gap-2 text-[14px] text-[#6B6A65]">
+          Report ready <span className="font-semibold text-[#0E0F12]">Cardiology, Year 3</span>
+        </p>
+        <ul className="m-0 list-none space-y-2.5 rounded-[18px] bg-white p-4 text-[15px]">
+          {REPORT.map((row) => (
+            <li key={row.label} className="flex items-baseline gap-2.5">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" className="shrink-0 translate-y-[1px] text-[#0066FF]"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <span className="font-semibold text-[#0E0F12]">{row.label}</span>
+              <span className="text-[#4A4A48]">{row.value}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <CardFooter label="Reports" href="#faculty" />
+    </div>
+  )
+}
+
+function PortalCard() {
+  return (
+    <div className={`${card} h-[380px] md:h-[460px]`}>
+      <div className="relative flex-1 overflow-hidden">
+        <img
+          src="/images/product/overview.webp"
+          alt="MedLab faculty portal overview with recent student activity and classes"
+          width={2000}
+          height={1702}
+          className="absolute left-6 top-6 w-[150%] max-w-none rounded-[14px] md:left-8 md:top-8 md:w-[118%]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F4F6FA] to-transparent" />
+      </div>
+      <CardFooter label="Faculty portal" href="#faculty" />
+    </div>
+  )
+}
+
+function RadiologyCard() {
+  return (
+    <div className={`${card} h-[380px] md:h-[460px]`}>
+      <div className="relative flex flex-1 items-start justify-center overflow-hidden px-4 pt-4">
+        <XrayFilm
+          src="/images/xray/nih_00010610_003.webp"
+          alt="Chest X-ray showing right mid zone consolidation"
+          label="Chest X-ray, PA"
+          marker={{ x: 0.32, y: 0.5 }}
+          className="aspect-square h-full max-w-full rounded-[18px]"
+        />
+        <p className="absolute bottom-4 left-8 right-8 m-0 rounded-[14px] bg-white/95 px-4 py-2.5 text-[14.5px] leading-[1.4] text-[#0E0F12]">
+          <span className="font-semibold">Your finding:</span> right mid zone consolidation
+        </p>
+      </div>
+      <CardFooter label="Radiology" href="#radiology" />
+    </div>
+  )
+}
+
+function PlanCard() {
+  const plan = SEMESTER_TEMPLATES[0]
+  return (
+    <div className={`${card} h-[380px] md:h-[460px]`}>
+      <div className="relative flex-1 overflow-hidden px-5 pt-6 md:px-7 md:pt-8">
+        <p className="m-0 text-[14px] text-[#6B6A65]">Semester plan</p>
+        <p className="m-0 mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#0E0F12]">{plan.title}</p>
+        <ol className="m-0 mt-5 list-none space-y-2 p-0">
+          {plan.weeks.map((week) => (
+            <li key={week.week} className="flex items-center gap-4 rounded-[14px] bg-white px-4 py-3 text-[15px]">
+              <span className="w-14 shrink-0 font-semibold tabular-nums text-[#0066FF]">Week {week.week}</span>
+              <span className="truncate text-[#0E0F12]">{week.title}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F4F6FA] to-transparent" />
+      </div>
+      <CardFooter label="Curriculum" href="/curriculum" />
+    </div>
+  )
+}
+
+function HeroCards() {
+  return (
+    <div className="mx-auto grid max-w-[1400px] gap-3 px-3 md:gap-4 md:px-5">
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
+        <CasesCard />
+        <RhythmCard />
+        <ReportCard />
+      </div>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="md:col-span-2 lg:col-span-1"><PortalCard /></div>
+        <RadiologyCard />
+        <PlanCard />
       </div>
     </div>
-    </InView>
   )
 }
 
-// ─── Features ─────────────────────────────────────────────────────────────────
+// ─── How faculty use it ───────────────────────────────────────────────────────
 
-function Features() {
-  return (
-    <section className="px-5 md:px-[80px]" style={{ paddingTop: 100, paddingBottom: 100 }}>
-      <InView>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        {/* Header */}
-        <div className="flex flex-col gap-4 mb-14">
-          <span
-            style={{ fontSize: 12, fontWeight: 700, color: "#0066FF", letterSpacing: "0.1em", textTransform: "uppercase" }}
-          >
-            What you&apos;ll practice
-          </span>
-          <h2
-            style={{ fontWeight: 700, fontSize: "clamp(36px, 4vw, 56px)", color: "#0E0F12", letterSpacing: "-0.04em", lineHeight: 1.08, margin: 0 }}
-          >
-            Stop Memorizing.<br />Start Diagnosing.
-          </h2>
-        </div>
-
-        {/* Row 1 */}
-        <div className="flex flex-col md:flex-row gap-4 mb-4" style={{ alignItems: "stretch" }}>
-          {/* Dark ECG card */}
-          <div
-            className="flex flex-col gap-5"
-            style={{
-              flex: 2,
-              background: "#0E0F12",
-              borderRadius: 20,
-              padding: "36px 40px",
-              minHeight: 280,
-            }}
-          >
-            <div
-              style={{
-                width: 40, height: 40, background: "rgba(0,102,255,0.2)",
-                borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <path d="M2 10h3l2-6 3 12 2-9 2 5 2-2h2" stroke="#0066FF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 style={{ fontWeight: 700, fontSize: 22, color: "#fff", letterSpacing: "-0.03em", margin: 0 }}>Live ECGs &amp; Vitals</h3>
-              <p style={{ fontSize: 14, fontWeight: 400, color: "#9B9A94", lineHeight: 1.6, margin: 0 }}>
-                Interpret dynamic 12-lead ECGs and real-time telemetry just like you would on the wards.
-              </p>
-            </div>
-            {/* Mini ECG */}
-            <div
-              className="mt-auto"
-              style={{ background: "rgba(255,255,255,0.04)", borderRadius: 12, padding: "14px 18px", border: "1px solid rgba(255,255,255,0.07)" }}
-            >
-              <svg width="100%" height="40" viewBox="0 0 400 40" preserveAspectRatio="none">
-                <polyline
-                  points="0,20 20,20 28,18 36,22 44,2 52,38 60,20 90,20 120,20 128,18 136,22 144,2 152,38 160,20 190,20 220,20 228,18 236,22 244,2 252,38 260,20 290,20 320,20 328,18 336,22 344,2 352,38 360,20 400,20"
-                  fill="none" stroke="#0066FF" strokeWidth="1.4"
-                />
-              </svg>
-            </div>
-          </div>
-
-          {/* Light AI Tutor card */}
-          <div
-            className="flex flex-col gap-5"
-            style={{
-              flex: 1.3,
-              background: "#EEF3FF",
-              borderRadius: 20,
-              padding: "36px 40px",
-              minHeight: 280,
-            }}
-          >
-            <div
-              style={{
-                width: 40, height: 40, background: "#fff",
-                border: "1.5px solid #C7D9FF", borderRadius: 12,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                <circle cx="10" cy="8" r="4.5" stroke="#0066FF" strokeWidth="1.6" />
-                <path d="M10 12.5V14m-2 2h4" stroke="#0066FF" strokeWidth="1.6" strokeLinecap="round" />
-                <path d="M8.5 8h.01M11.5 8h.01" stroke="#0066FF" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h3 style={{ fontWeight: 700, fontSize: 22, color: "#0E0F12", letterSpacing: "-0.03em", margin: 0 }}>AI Socratic Tutor</h3>
-              <p style={{ fontSize: 14, fontWeight: 400, color: "#6B6A65", lineHeight: 1.6, margin: 0 }}>
-                Your AI Attending guides you with questions and hints — enforcing clinical reasoning, never just giving the answer.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Row 2 */}
-        <div className="flex flex-col md:flex-row gap-4">
-          {[
-            {
-              icon: (
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M7 2v6l-3 5.5a1.8 1.8 0 001.6 2.5h8.8A1.8 1.8 0 0016 13.5L13 8V2" stroke="#EA580C" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M6.5 2h7" stroke="#EA580C" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              ),
-              iconBg: "#FFF7ED",
-              title: "Lab Panels",
-              desc: "Order CBCs, BMPs, and specific assays. Results respond dynamically to your clinical decisions.",
-            },
-            {
-              icon: (
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <path d="M10 2C6.13 2 3 5.13 3 9c0 2.5 1.4 4.7 3.5 5.85L10 18l3.5-3.15A6.5 6.5 0 0017 9c0-3.87-3.13-7-7-7z" stroke="#16A34A" strokeWidth="1.6" strokeLinejoin="round" />
-                  <path d="M10 7v4M8 9h4" stroke="#16A34A" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              ),
-              iconBg: "#F0FDF4",
-              title: "Physical Exams",
-              desc: "Extract critical findings from simulated assessments — auscultation, percussion, palpation.",
-            },
-            {
-              icon: (
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                  <rect x="2" y="2" width="16" height="16" rx="3" stroke="#9333EA" strokeWidth="1.6" />
-                  <path d="M7 10h6M10 7v6" stroke="#9333EA" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
-              ),
-              iconBg: "#FAF5FF",
-              title: "Imaging & X-Rays",
-              desc: "Read chest X-rays, CTs, and more. Build radiological confidence with guided image interpretation.",
-            },
-          ].map(({ icon, iconBg, title, desc }) => (
-            <div
-              key={title}
-              className="flex flex-col gap-5"
-              style={{
-                flex: 1,
-                background: "#fff",
-                border: "1.5px solid #E8E6DF",
-                borderRadius: 20,
-                padding: "36px",
-              }}
-            >
-              <div style={{ width: 40, height: 40, background: iconBg, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {icon}
-              </div>
-              <div className="flex flex-col gap-2">
-                <h3 style={{ fontWeight: 700, fontSize: 20, color: "#0E0F12", letterSpacing: "-0.02em", margin: 0 }}>{title}</h3>
-                <p style={{ fontSize: 14, fontWeight: 400, color: "#6B6A65", lineHeight: 1.6, margin: 0 }}>{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      </InView>
-    </section>
-  )
-}
-
-// ─── How It Works ─────────────────────────────────────────────────────────────
-
-const steps = [
+const USES: { shot: Shot; title: string; body: string; points: string[] }[] = [
   {
-    num: "01",
-    title: "Read the Case",
-    desc: "A realistic patient with chief complaint, vitals, and history to get started.",
-    highlight: false,
+    shot: "library",
+    title: "Drop a ready-made block into your syllabus.",
+    body: "Every unit is mapped to a body system, a year level and the competencies it assesses. Pick a semester plan, choose a class and a start date, and MedLab sets one assignment per week with deadlines.",
+    points: [`${SEMESTER_TEMPLATES.length} semester plans for cardiology and chest radiology`, "Objectives written into each assignment", "Single units for tutorials or revision weeks"],
   },
   {
-    num: "02",
-    title: "Order Tests",
-    desc: "Request labs, ECGs, and imaging. Results are generated dynamically for your case.",
-    highlight: false,
+    shot: "analytics",
+    title: "See who is falling behind while there is still time.",
+    body: "Faculty see activity, completion and scores by class, the units the cohort finds hardest, and every student who has not started. Educators see only their own students.",
+    points: ["Students who need a look are listed first", "Hardest units across the cohort", "CSV exports for every class"],
   },
   {
-    num: "03",
-    title: "Discuss with AI",
-    desc: "Your AI Attending pushes your reasoning — asking questions, never just giving the answer.",
-    highlight: true,
-  },
-  {
-    num: "04",
-    title: "Confirm Diagnosis",
-    desc: "Submit your final diagnosis and treatment plan. Receive personalised feedback.",
-    highlight: false,
+    shot: "report",
+    title: "Bring evidence to curriculum review.",
+    body: "The competency report turns a semester of practice into a clear picture of how each student reasons across five competencies, with score change over the period. Print it or export it.",
+    points: ["Cohort and per-student competency scores", "Students below threshold flagged", "Doubles as your end-of-pilot report"],
   },
 ]
 
-function HowItWorks() {
-  return (
-    <section className="px-5 md:px-[80px]" style={{ background: "#0E0F12", paddingTop: 100, paddingBottom: 100 }}>
-      <InView>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        {/* Header */}
-        <div className="flex items-end justify-between mb-14">
-          <div className="flex flex-col gap-4">
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#0066FF", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              The Process
-            </span>
-            <h2 style={{ fontWeight: 700, fontSize: "clamp(36px, 4vw, 56px)", color: "#fff", letterSpacing: "-0.04em", lineHeight: 1.08, margin: 0 }}>
-              Four steps to<br />clinical mastery.
-            </h2>
-          </div>
-          <p style={{ fontSize: 15, fontWeight: 400, color: "#6B6A65", lineHeight: 1.65, maxWidth: 300, margin: 0 }}>
-            Every session mirrors real clinical decision-making — from chief complaint to confirmed diagnosis.
-          </p>
-        </div>
-
-        {/* Steps */}
-        <div className="flex flex-col md:flex-row gap-[2px]">
-          {steps.map(({ num, title, desc, highlight }) => (
-            <div
-              key={num}
-              className="flex-1 flex flex-col gap-5"
-              style={{
-                background: highlight ? "#0066FF" : "rgba(255,255,255,0.04)",
-                border: highlight ? "none" : "1px solid rgba(255,255,255,0.06)",
-                borderRadius: 16,
-                padding: "32px 28px",
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  style={{
-                    fontWeight: 700,
-                    fontSize: 44,
-                    color: highlight ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.08)",
-                    letterSpacing: "-0.04em",
-                    lineHeight: 1,
-                  }}
-                >
-                  {num}
-                </span>
-                <div
-                  style={{
-                    width: 32, height: 32,
-                    background: highlight ? "rgba(255,255,255,0.2)" : "rgba(0,102,255,0.15)",
-                    borderRadius: "50%",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}
-                >
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M2.5 7l3.5 3.5 5.5-7" stroke={highlight ? "white" : "#0066FF"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-              </div>
-              <div className="flex flex-col gap-2">
-                <h4 style={{ fontWeight: 700, fontSize: 17, color: "#fff", letterSpacing: "-0.02em", margin: 0 }}>{title}</h4>
-                <p style={{ fontSize: 13, fontWeight: 400, color: highlight ? "rgba(255,255,255,0.72)" : "#6B6A65", lineHeight: 1.65, margin: 0 }}>{desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      </InView>
-    </section>
-  )
-}
-
-// ─── For Everyone ─────────────────────────────────────────────────────────────
-
-const audiences = [
-  {
-    label: "Medical Students",
-    title: "Build diagnostic confidence from day one.",
-    desc: "Practice clinical reasoning with guided patient cases, interactive diagnostics, and an AI tutor that doesn't just tell you — it teaches you to think.",
-    bullets: ["USMLE Step prep built in", "Free for students, always", "Progress tracking and performance insights"],
-  },
-  {
-    label: "Educators",
-    title: "Assign cases. Track reasoning. Give better feedback.",
-    desc: "Create and assign clinical cases to your students. See where they struggled, what reasoning paths they took, and where to focus your teaching.",
-    bullets: ["Analytics on student attempts and performance", "Roster and cohort management"],
-  },
-  {
-    label: "For Institutions",
-    title: "Deploy MedLab across your entire program.",
-    desc: "Invite-only workspaces, role-based portals, and org-wide analytics. Integrate MedLab into your curriculum with full administrative control.",
-    bullets: ["Invite-only, controlled access", "Custom pilot access — contact us"],
-  },
+const FACULTY = [
+  { title: "Only their own students", body: "Educators see the classes and students they teach. Administrators see the whole institution." },
+  { title: "No marking load", body: "Every attempt is scored and given first-pass feedback automatically, so faculty review patterns, not piles of submissions." },
+  { title: "Fits around teaching", body: "Use MedLab as pre-reading before a tutorial, weekly practice inside a block, or targeted revision before exams." },
 ]
 
-function ForEveryone() {
+function Uses() {
   return (
-    <section className="px-5 md:px-[80px]" style={{ paddingTop: 100, paddingBottom: 100 }}>
-      <InView>
-      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        {/* Header */}
-        <div className="flex flex-col gap-4 mb-14" style={{ maxWidth: 500 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#0066FF", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-            Built for every stage
-          </span>
-          <h2 style={{ fontWeight: 700, fontSize: "clamp(36px, 4vw, 52px)", color: "#0E0F12", letterSpacing: "-0.04em", lineHeight: 1.1, margin: 0 }}>
-            The right tool at<br />every level of training.
-          </h2>
-        </div>
-
-        {/* Audience cards */}
-        <div className="flex flex-col md:flex-row gap-4">
-          {audiences.map(({ label, title, desc, bullets }) => (
-            <div
-              key={label}
-              className="flex-1 flex flex-col"
-              style={{ border: "1.5px solid #E8E6DF", borderRadius: 20, overflow: "hidden" }}
-            >
-              {/* Card header */}
-              <div style={{ background: "#F0EDE6", padding: "20px 28px", borderBottom: "1.5px solid #E8E6DF" }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#0E0F12" }}>{label}</span>
-              </div>
-              {/* Card body */}
-              <div className="flex flex-col gap-5 flex-1" style={{ padding: "28px 28px 32px" }}>
-                <div className="flex flex-col gap-3">
-                  <h3 style={{ fontWeight: 700, fontSize: 18, color: "#0E0F12", letterSpacing: "-0.02em", lineHeight: 1.35, margin: 0 }}>
-                    {title}
-                  </h3>
-                  <p style={{ fontSize: 14, fontWeight: 400, color: "#6B6A65", lineHeight: 1.65, margin: 0 }}>{desc}</p>
-                </div>
-                <ul className="flex flex-col gap-2 mt-auto">
-                  {bullets.map((b) => (
-                    <li key={b} className="flex items-center gap-2">
-                      <div
-                        style={{
-                          width: 18, height: 18, background: "#EEF3FF",
-                          borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-                        }}
-                      >
-                        <CheckIcon />
-                      </div>
-                      <span style={{ fontSize: 13, fontWeight: 500, color: "#0E0F12" }}>{b}</span>
+    <section id="faculty" className="mt-16 scroll-mt-20 px-3 md:mt-24 md:px-5">
+      <div className="mx-auto max-w-[1400px] rounded-[32px] bg-[linear-gradient(180deg,#F4F6FA_0%,#EEF3FF_100%)] py-20 md:py-28">
+      <div className={wrap}>
+        <h2 className="m-0 max-w-[18ch] text-[clamp(32px,4vw,52px)] font-bold leading-[1.04] tracking-[-0.04em] text-[#0E0F12]">
+          Built around how faculty actually teach.
+        </h2>
+        <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-28">
+          {USES.map((use, index) => (
+            <article key={use.shot} className={`grid items-center gap-8 lg:gap-14 ${index % 2 === 1 ? "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]" : "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]"}`}>
+              <div className={index % 2 === 1 ? "lg:order-2" : ""}>
+                <h3 className="m-0 max-w-[20ch] text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.12] tracking-[-0.03em] text-[#0E0F12]">{use.title}</h3>
+                <p className="m-0 mt-4 max-w-[52ch] text-[16px] leading-[1.65] text-[#4A4A48]">{use.body}</p>
+                <ul className="m-0 mt-6 list-none space-y-2.5 p-0">
+                  {use.points.map((point) => (
+                    <li key={point} className="flex gap-3 text-[15px] leading-snug text-[#0E0F12]">
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0066FF]" aria-hidden="true" />
+                      {point}
                     </li>
                   ))}
                 </ul>
               </div>
+              <div className={`${index % 2 === 1 ? "lg:order-1" : ""}`}>
+                <ProductShot shot={use.shot} />
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-20 grid gap-5 md:mt-28 md:grid-cols-3">
+          {FACULTY.map((item) => (
+            <div key={item.title} className="rounded-[20px] bg-white/80 p-6">
+              <h3 className="m-0 text-[17px] font-bold tracking-[-0.02em] text-[#0E0F12]">{item.title}</h3>
+              <p className="m-0 mt-2 text-[15px] leading-[1.6] text-[#4A4A48]">{item.body}</p>
             </div>
           ))}
         </div>
       </div>
-      </InView>
+      </div>
     </section>
   )
 }
 
-// ─── CTA ──────────────────────────────────────────────────────────────────────
+// ─── RhythmLab ─────────────────────────────────────────────────────────────────
 
-function CTA() {
+function RhythmLab() {
+  const points = [
+    "A new 12-lead for every attempt, so there is no answer key to memorise",
+    "PR, QRS and QT intervals, AV blocks and ST changes drawn to scale",
+    "An AI attending that questions each interpretation",
+  ]
   return (
-    <InView>
-    <div className="px-5 md:px-[80px]" style={{ marginBottom: 80 }}>
-    <div
-      className="mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-8"
-      style={{
-        maxWidth: 1280,
-        background: "#0066FF",
-        borderRadius: 24,
-        padding: "60px 40px",
-      }}
-    >
-      <div className="flex flex-col gap-4" style={{ maxWidth: 540 }}>
-        <h2
-          style={{
-            fontWeight: 700,
-            fontSize: "clamp(32px, 4vw, 56px)",
-            color: "#fff",
-            letterSpacing: "-0.04em",
-            lineHeight: 1.1,
-            margin: 0,
-          }}
-        >
-          Ready to think like a doctor?
-        </h2>
-        <p style={{ fontSize: 17, fontWeight: 400, color: "rgba(255,255,255,0.72)", lineHeight: 1.6, margin: 0 }}>
-          Join medical students building real diagnostic confidence with AI-guided patient cases.
+    <section id="rhythmlab" className="scroll-mt-20 py-20 md:py-28">
+      <div className={wrap}>
+        <p className="m-0 flex items-center gap-2 text-[16px] font-semibold text-[#0066FF]">
+          <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden="true"><path d="M1 8h4l2-6 3 11 2.5-8 1.5 3H19" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          RhythmLab
         </p>
+        <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-16">
+          <h2 className="m-0 max-w-[16ch] text-[clamp(34px,4.4vw,56px)] font-bold leading-[1.03] tracking-[-0.045em] text-[#0E0F12]">
+            A new ECG every time a student asks.
+          </h2>
+          <div className="lg:pt-2">
+            <ul className="m-0 list-none space-y-3 p-0">
+              {points.map((point) => (
+                <li key={point} className="flex gap-3 text-[16px] leading-snug text-[#0E0F12]">
+                  <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0066FF]" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <Link href="/rhythmlab" className="mt-6 inline-block text-[15px] font-semibold text-[#0066FF] hover:underline">See how RhythmLab works</Link>
+          </div>
+        </div>
+        <div className="mt-14">
+          <img
+            src="/images/product/rhythmlab-monitor.webp"
+            alt="A RhythmLab 12-lead ECG with a lead II rhythm strip, shown on a clinical monitor"
+            width={1971}
+            height={1098}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto block h-auto w-full max-w-[1100px]"
+          />
+          <p className="m-0 mt-6 text-center text-[15px] text-[#6B6A65]">
+            Every tracing is generated fresh. <Link href="/rhythmlab#try" className="font-semibold text-[#0066FF] hover:underline">Try it yourself</Link>
+          </p>
+        </div>
       </div>
-      <div className="flex flex-col items-end gap-3" style={{ flexShrink: 0 }}>
-        <Button variant="white" size="lg" asChild>
-          <Link href={buildStudentAppUrl("/student/signup")}>Start Learning Free</Link>
-        </Button>
-        <Button variant="ghost-dark" size="lg" asChild>
-          <Link href="/institutions">Request Institution Access</Link>
-        </Button>
-      </div>
-    </div>
-    </div>
-    </InView>
+    </section>
   )
 }
 
+// ─── Radiology ────────────────────────────────────────────────────────────────
+
+function Radiology() {
+  const points = [
+    "Real adult chest radiographs, each one verified through a multi-stage agentic review workflow",
+    "Twelve units, from film quality and the ABCDE approach to lines and tubes",
+    "Students mark the finding on the film, then defend their read to the AI attending",
+  ]
+  return (
+    <section id="radiology" className="scroll-mt-20 pb-20 pt-6 md:pb-28 md:pt-10">
+      <div className={wrap}>
+        <p className="m-0 flex items-center gap-2 text-[16px] font-semibold text-[#0066FF]">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="3.5" stroke="currentColor" strokeWidth="1.8" /><path d="M9 4.5v9M6 7c-1.2.4-1.8 1.6-1.8 3.2M12 7c1.2.4 1.8 1.6 1.8 3.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+          Radiology
+        </p>
+        <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-16">
+          <h2 className="m-0 max-w-[16ch] text-[clamp(34px,4.4vw,56px)] font-bold leading-[1.03] tracking-[-0.045em] text-[#0E0F12]">
+            Read chest films the way a radiologist does.
+          </h2>
+          <div className="lg:pt-2">
+            <ul className="m-0 list-none space-y-3 p-0">
+              {points.map((point) => (
+                <li key={point} className="flex gap-3 text-[16px] leading-snug text-[#0E0F12]">
+                  <span className="mt-[8px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#0066FF]" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <Link href="/curriculum" className="mt-6 inline-block text-[15px] font-semibold text-[#0066FF] hover:underline">See the radiology units</Link>
+          </div>
+        </div>
+        <div className="mt-14">
+          <RadiologyViewer />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Pilot ────────────────────────────────────────────────────────────────────
+
+function Pilot() {
+  const steps = [
+    { when: "Week 0", what: "Kick-off call. We set up your workspace and map MedLab to one teaching block." },
+    { when: "Day 1", what: "Faculty invite the class and apply a semester plan." },
+    { when: "During term", what: "Students practise weekly. Faculty follow progress and step in early." },
+    { when: "End of term", what: "We review the competency report with you and agree the next step." },
+  ]
+  const included = ["One course of up to 150 students, for one semester", "Workspace setup and a faculty onboarding call", "The full case library and RhythmLab", "Analytics, exports and the competency report", "A flat fee, credited toward your first annual contract"]
+  return (
+    <section id="pilot" className="scroll-mt-20 bg-[#F4F6FA] py-20 md:py-28">
+      <div className={`${wrap} grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-20`}>
+        <div>
+          <h2 className="m-0 max-w-[16ch] text-[clamp(32px,4vw,52px)] font-bold leading-[1.04] tracking-[-0.04em] text-[#0E0F12]">
+            Prove it with one course first.
+          </h2>
+          <p className="m-0 mt-5 max-w-[52ch] text-[17px] leading-[1.65] text-[#4A4A48]">
+            A semester pilot gives you a working program, faculty who know the tool, and real outcomes to take to your curriculum committee.
+          </p>
+          <ol className="m-0 mt-12 list-none p-0">
+            {steps.map((step, index) => (
+              <li key={step.when} className="relative grid grid-cols-[28px_minmax(0,1fr)] gap-5 pb-8 last:pb-0">
+                {index < steps.length - 1 ? <span className="absolute left-[13px] top-7 h-[calc(100%-20px)] w-[1.5px] bg-[#C7D9FF]" aria-hidden="true" /> : null}
+                <span className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#0066FF] bg-white text-[13px] font-bold text-[#0066FF]">{index + 1}</span>
+                <div>
+                  <p className="m-0 text-[16px] font-bold text-[#0E0F12]">{step.when}</p>
+                  <p className="m-0 mt-1 text-[15px] leading-[1.6] text-[#4A4A48]">{step.what}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="h-fit rounded-[24px] bg-white p-7 shadow-[0_1px_0_#E3E8F0,0_32px_64px_-32px_rgba(30,60,120,0.35)] ring-1 ring-[#E3E8F0] md:p-9">
+          <h3 className="m-0 text-[22px] font-bold tracking-[-0.025em] text-[#0E0F12]">What the pilot includes</h3>
+          <ul className="m-0 mt-6 list-none space-y-3.5 p-0">
+            {included.map((item) => (
+              <li key={item} className="flex gap-3 text-[15px] leading-snug text-[#0E0F12]">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="mt-0.5 shrink-0" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#0066FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-col gap-3">
+            <PilotButton className={primaryClass} />
+            <a href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer" className="text-center text-[15px] font-semibold text-[#0066FF] hover:underline">Or book a demo first</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// ─── Procurement ──────────────────────────────────────────────────────────────
+
+function Procurement() {
+  const rows = [
+    { term: "Student data", detail: "Never sold, and never used to train third-party AI models." },
+    { term: "Access", detail: "Invite-only workspaces with administrator, educator and student roles. Educators see only their own classes." },
+    { term: "Exports", detail: "Institution-wide and per-class CSV exports at any time." },
+    { term: "Rosters", detail: "One-way Canvas and Moodle roster sync on Growth and Enterprise plans." },
+    { term: "Plans", detail: "Starter, Growth and Enterprise, priced per student per year and quoted for your cohort." },
+    { term: "Billing", detail: "Annual invoice or purchase order. No card needed." },
+    { term: "Single sign-on", detail: "On our roadmap. Tell us your identity provider and we will prioritise it with you." },
+  ]
+  return (
+    <section className="py-20 md:py-28">
+      <div className={`${wrap} grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
+        <div>
+          <h2 className="m-0 max-w-[14ch] text-[clamp(30px,3.6vw,46px)] font-bold leading-[1.05] tracking-[-0.04em] text-[#0E0F12]">Straight answers for IT and procurement.</h2>
+          <p className="m-0 mt-5 max-w-[40ch] text-[16px] leading-[1.6] text-[#4A4A48]">
+            Have a security questionnaire? <a href="mailto:support@getmedlab.com?subject=MedLab%20security%20questionnaire" className="font-semibold text-[#0066FF] hover:underline">Send it to us</a> and we will return it completed.
+          </p>
+        </div>
+        <dl className="m-0 border-t-[1.5px] border-[#E8E6DF]">
+          {rows.map((row) => (
+            <div key={row.term} className="grid gap-1 border-b-[1.5px] border-[#E8E6DF] py-5 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8">
+              <dt className="text-[15px] font-bold text-[#0E0F12]">{row.term}</dt>
+              <dd className="m-0 text-[15px] leading-[1.6] text-[#4A4A48]">{row.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+// ─── FAQ + close ──────────────────────────────────────────────────────────────
+
+const faqs = [
+  { q: "How does MedLab fit into our existing curriculum?", a: "Units are mapped to body systems, year levels and reasoning competencies. Most schools start by applying a semester plan to an existing block, such as a Year 2 cardiology block, then add single units for tutorials or revision." },
+  { q: "What is RhythmLab?", a: "RhythmLab is MedLab's ECG and case engine. It generates realistic 12-lead ECGs on demand, with modelled intervals, rhythms and ST changes, and builds the patient case around them, so students never run out of practice." },
+  { q: "Who writes and reviews the cases?", a: "Every unit is written against explicit learning objectives and reviewed by practising clinicians. Enterprise customers can also author their own cases in the portal." },
+  { q: "Can we use the reports for accreditation?", a: "The competency report is designed as supporting evidence of clinical reasoning practice and performance, alongside OSCE and workplace-based assessment. It prints as a PDF and exports as CSV." },
+  { q: "How do students get access?", a: "Faculty invite students to a class by email, and students see their assignments as soon as they sign in. Growth and Enterprise customers can also sync rosters from Canvas or Moodle." },
+  { q: "How do we pay?", a: "By annual invoice or purchase order, priced per student per year. The pilot fee is credited toward your first annual contract." },
+]
+
+function Close() {
+  return (
+    <section className="pb-24 md:pb-32">
+      <div className={`${wrap} grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20`}>
+        <div className="lg:sticky lg:top-28 lg:h-fit">
+          <h2 className="m-0 max-w-[15ch] text-[clamp(32px,4vw,52px)] font-bold leading-[1.04] tracking-[-0.04em] text-[#0E0F12]">See MedLab with your curriculum in mind.</h2>
+          <p className="m-0 mt-5 max-w-[44ch] text-[17px] leading-[1.6] text-[#4A4A48]">A 30-minute call: we walk through the faculty portal and map MedLab to one of your teaching blocks.</p>
+          <div className="mt-8"><Actions /></div>
+        </div>
+        <FAQAccordion items={faqs} title="Questions we hear from medical schools" />
+      </div>
+    </section>
+  )
+}
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function LandingPage() {
+export default function HomePage() {
   return (
-    <div style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#0E0F12]">
       <SharedNavbar />
-      <Hero />
-      <HeroPreview />
-      <Features />
-      <HowItWorks />
-      <ForEveryone />
-      <CTA />
+      <main>
+        <Hero />
+        <Uses />
+        <RhythmLab />
+        <Radiology />
+        <Pilot />
+        <Procurement />
+        <Close />
+      </main>
       <SharedFooter />
     </div>
   )

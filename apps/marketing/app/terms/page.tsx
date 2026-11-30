@@ -4,7 +4,7 @@ import { FadeUp } from "@/components/motion/FadeUp"
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ paddingTop: 40, paddingBottom: 40, borderBottom: "1px solid #E8E6DF" }}>
+    <div style={{ paddingTop: 40, paddingBottom: 40, borderBottom: "1px solid #E6E8EC" }}>
       <h2 style={{ fontWeight: 700, fontSize: 20, color: "#0E0F12", letterSpacing: "-0.02em", margin: "0 0 16px" }}>{title}</h2>
       <div style={{ fontSize: 15, color: "#6B6A65", lineHeight: 1.8, display: "flex", flexDirection: "column", gap: 12 }}>
         {children}
@@ -27,14 +27,14 @@ function UL({ items }: { items: string[] }) {
 
 export default function TermsPage() {
   return (
-    <div style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
+    <div style={{ backgroundColor: "#FFFFFF", color: "#0E0F12", minHeight: "100vh" }} className="overflow-x-clip">
       <SharedNavbar />
 
       <FadeUp>
       <div className="px-5 md:px-[80px]" style={{ paddingTop: 72, paddingBottom: 80 }}>
         <div style={{ maxWidth: 720, margin: "0 auto" }}>
 
-          <div style={{ paddingBottom: 40, borderBottom: "1px solid #E8E6DF" }}>
+          <div style={{ paddingBottom: 40, borderBottom: "1px solid #E6E8EC" }}>
             <h1 style={{ fontWeight: 700, fontSize: "clamp(32px, 4vw, 52px)", color: "#0E0F12", letterSpacing: "-0.04em", lineHeight: 1.1, margin: "0 0 16px" }}>Terms of Service</h1>
             <p style={{ fontSize: 14, color: "#9B9A94", margin: 0 }}>Last updated: March 17, 2026</p>
           </div>

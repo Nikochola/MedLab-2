@@ -42,3 +42,21 @@
     background-size: 24px 24px;
   }
 }
+
+/* Faint ECG-paper grid used behind RhythmLab sections. */
+.paper-grid {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(rgba(242, 176, 188, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 176, 188, 0.16) 1px, transparent 1px),
+    linear-gradient(rgba(242, 176, 188, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 176, 188, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+/* The site is designed to read best at 90% on desktop; phones stay at 100% for legibility. */
+@media (min-width: 1024px) {
+  html {
+    zoom: 0.9;
+  }
+}

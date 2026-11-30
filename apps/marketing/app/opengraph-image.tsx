@@ -14,7 +14,7 @@ export default function Image() {
       <div
         style={{
           alignItems: "center",
-          background: "#F8F7F2",
+          background: "#FFFFFF",
           color: "#0E0F12",
           display: "flex",
           height: "100%",
@@ -26,7 +26,7 @@ export default function Image() {
         <div
           style={{
             background: "#FFFFFF",
-            border: "2px solid #E8E6DF",
+            border: "2px solid #E6E8EC",
             borderRadius: 32,
             boxShadow: "0 28px 80px rgba(14, 15, 18, 0.14)",
             display: "flex",
