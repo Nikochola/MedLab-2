@@ -7,6 +7,7 @@ import { XRayWorkbench } from "@/components/xray/XRayWorkbench"
 import { RadiologyComingSoon } from "@/components/RadiologyComingSoon"
 import { getTrackById } from "@/lib/tracks/trackData"
 import { getUnitPreset } from "@/lib/tracks/trackCaseData"
+import { unitHasFilms } from "@/lib/xray/library"
 
 export default function UnitPage() {
   const params = useParams()
@@ -24,6 +25,9 @@ export default function UnitPage() {
     if (trackId === "ecg-fundamentals") {
       return <ECGWorkbench initialMode={unit?.type === "case" ? "case-based" : "simulation"} unitId={unitId} courseId={courseId} />
     }
+    if (trackId === "chest-xray" && unitHasFilms(unitId)) {
+      return <XRayWorkbench initialMode={unit?.type === "case" ? "case-based" : "simulation"} unitId={unitId} courseId={courseId} />
+    }
     return <RadiologyComingSoon />
   }
 
@@ -40,6 +44,7 @@ export default function UnitPage() {
   }
 
   if (preset.type === "xray") {
+    if (!unitHasFilms(unitId)) return <RadiologyComingSoon />
     return <XRayWorkbench initialMode={unit?.type === "case" ? "case-based" : "simulation"} presetCase={preset.xrayCase} unitId={unitId} courseId={courseId} />
   }
 

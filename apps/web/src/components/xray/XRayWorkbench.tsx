@@ -23,6 +23,7 @@ import { XRAY_WARNING_TEXT } from "@/lib/xray/types"
 import { XRayDoctorPanel } from "@/components/simulation/XRayDoctorPanel"
 import { XRayAssessmentForm } from "@/components/case-based/XRayAssessmentForm"
 import { useAuth } from "@/contexts/AuthContext"
+import { XRAY_CREDIT, caseFromFilm, pickFilm, type LibraryFilm } from "@/lib/xray/library"
 
 type Mode = "simulation" | "case-based"
 type XRayInterpretationStep = "view-and-quality" | "primary-pattern" | "localization" | "impression"
@@ -158,6 +159,9 @@ function expectedTokens(pathology: XRayPathologyType) {
   if (pathology === "pneumonia") return ["pneumonia", "consolidation", "infiltrate", "airspace"]
   if (pathology === "pleural_effusion") return ["effusion", "pleural fluid", "meniscus", "costophrenic"]
   if (pathology === "pneumothorax") return ["pneumothorax", "pleural line", "apical"]
+  if (pathology === "interstitial") return ["interstitial", "reticular", "fibrosis", "lines"]
+  if (pathology === "pulmonary_oedema") return ["oedema", "edema", "bat wing", "kerley", "fluid", "congestion"]
+  if (pathology === "mass") return ["mass", "lesion", "tumour", "tumor"]
   return ["cardiomegaly", "enlarged heart", "cardiothoracic", "cardiac silhouette"]
 }
 
@@ -183,7 +187,13 @@ export function XRayWorkbench({
   courseId?: string | null
 }) {
   const [mode, setMode] = useState<Mode>(initialMode)
-  const [currentCase, setCurrentCase] = useState<XRayCase>(() => presetCase ?? getRandomCase())
+  // Real reviewed films, when the library has any for this unit. Otherwise the older generated images.
+  const [initial] = useState(() => {
+    const film = modality === "XRAY" ? pickFilm(unitId) : null
+    return { film, case: film ? caseFromFilm(film) : presetCase ?? getRandomCase() }
+  })
+  const [film, setFilm] = useState<LibraryFilm | null>(initial.film)
+  const [currentCase, setCurrentCase] = useState<XRayCase>(initial.case)
   const { setWorkbenchMode } = useAuth()
   const router = useRouter()
 
@@ -221,6 +231,10 @@ export function XRayWorkbench({
   }, [mode, currentCase.id, seed])
 
   const generateImage = useCallback(async () => {
+    if (film) {
+      setImageUrl(film.url)
+      return
+    }
     setIsGenerating(true)
     try {
       const response = await fetch("/api/xray/generate", {
@@ -245,7 +259,7 @@ export function XRayWorkbench({
     } finally {
       setIsGenerating(false)
     }
-  }, [effectiveSeed, pathology, severity, view, source, modality])
+  }, [film, effectiveSeed, pathology, severity, view, source, modality])
 
   useEffect(() => {
     generateImage()
@@ -338,7 +352,9 @@ export function XRayWorkbench({
     if (currentIndex < XRAY_STEPS.length - 1) {
       setCurrentStep(XRAY_STEPS[currentIndex + 1])
     } else {
-      const nextCase = getRandomCase(currentCase.id)
+      const nextFilm = film ? pickFilm(unitId, film.id) : null
+      const nextCase = nextFilm ? caseFromFilm(nextFilm) : getRandomCase(currentCase.id)
+      setFilm(nextFilm)
       setCurrentCase(nextCase)
       setView(nextCase.view)
       setPathology(nextCase.pathology)
@@ -469,6 +485,7 @@ export function XRayWorkbench({
               <p className="text-sm text-white/20">No image loaded</p>
             )}
           </div>
+          {film ? <p className="absolute bottom-3 left-4 m-0 text-[11px] text-white/40">{XRAY_CREDIT}</p> : null}
         </div>
 
         {/* RIGHT PANEL: Case-based Mode Assessment Form */}

@@ -43,7 +43,7 @@ const sections: SimulationSection[] = [
     icon: ScanSearch,
     accent: "#0E0F12",
     accentLight: "#F5F5F3",
-    comingSoon: true,
+    comingSoon: false,
     items: [
       {
         title: "Simulation",

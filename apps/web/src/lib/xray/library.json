@@ -1,0 +1,2659 @@
+[
+{
+"id": "nih_00005987_000",
+"url": "/xray/library/nih_00005987_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00011363_000",
+"url": "/xray/library/nih_00011363_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00008980_001",
+"url": "/xray/library/nih_00008980_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00020059_000",
+"url": "/xray/library/nih_00020059_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00006153_000",
+"url": "/xray/library/nih_00006153_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00007793_001",
+"url": "/xray/library/nih_00007793_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00012387_000",
+"url": "/xray/library/nih_00012387_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00014011_000",
+"url": "/xray/library/nih_00014011_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00023498_008",
+"url": "/xray/library/nih_00023498_008.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00009814_000",
+"url": "/xray/library/nih_00009814_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00028052_000",
+"url": "/xray/library/nih_00028052_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00000253_000",
+"url": "/xray/library/nih_00000253_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00002445_000",
+"url": "/xray/library/nih_00002445_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00028364_000",
+"url": "/xray/library/nih_00028364_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00012793_001",
+"url": "/xray/library/nih_00012793_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00014078_000",
+"url": "/xray/library/nih_00014078_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00019419_001",
+"url": "/xray/library/nih_00019419_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00015442_020",
+"url": "/xray/library/nih_00015442_020.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00011780_001",
+"url": "/xray/library/nih_00011780_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00002436_001",
+"url": "/xray/library/nih_00002436_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00028404_000",
+"url": "/xray/library/nih_00028404_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00022474_000",
+"url": "/xray/library/nih_00022474_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00015594_002",
+"url": "/xray/library/nih_00015594_002.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00004284_000",
+"url": "/xray/library/nih_00004284_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00018266_000",
+"url": "/xray/library/nih_00018266_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00020681_000",
+"url": "/xray/library/nih_00020681_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00011810_002",
+"url": "/xray/library/nih_00011810_002.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00008617_001",
+"url": "/xray/library/nih_00008617_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00016762_000",
+"url": "/xray/library/nih_00016762_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00013136_001",
+"url": "/xray/library/nih_00013136_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00023597_000",
+"url": "/xray/library/nih_00023597_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00009281_015",
+"url": "/xray/library/nih_00009281_015.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00013292_000",
+"url": "/xray/library/nih_00013292_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00001806_000",
+"url": "/xray/library/nih_00001806_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00018131_000",
+"url": "/xray/library/nih_00018131_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00017986_000",
+"url": "/xray/library/nih_00017986_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00002195_002",
+"url": "/xray/library/nih_00002195_002.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00022132_004",
+"url": "/xray/library/nih_00022132_004.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00016468_000",
+"url": "/xray/library/nih_00016468_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00002971_000",
+"url": "/xray/library/nih_00002971_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00006641_000",
+"url": "/xray/library/nih_00006641_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00007109_010",
+"url": "/xray/library/nih_00007109_010.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00025516_000",
+"url": "/xray/library/nih_00025516_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00011424_006",
+"url": "/xray/library/nih_00011424_006.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00004144_004",
+"url": "/xray/library/nih_00004144_004.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00025678_000",
+"url": "/xray/library/nih_00025678_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00025555_000",
+"url": "/xray/library/nih_00025555_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00028432_000",
+"url": "/xray/library/nih_00028432_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00023792_000",
+"url": "/xray/library/nih_00023792_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00014770_000",
+"url": "/xray/library/nih_00014770_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00015145_000",
+"url": "/xray/library/nih_00015145_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00001110_003",
+"url": "/xray/library/nih_00001110_003.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00013738_001",
+"url": "/xray/library/nih_00013738_001.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00023773_000",
+"url": "/xray/library/nih_00023773_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00010811_000",
+"url": "/xray/library/nih_00010811_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00022250_000",
+"url": "/xray/library/nih_00022250_000.webp",
+"bucket": "normal_pa",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2",
+"xray-u4",
+"xray-u5"
+],
+"notes": ""
+},
+{
+"id": "nih_00013951_002",
+"url": "/xray/library/nih_00013951_002.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00012387_002",
+"url": "/xray/library/nih_00012387_002.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00030190_003",
+"url": "/xray/library/nih_00030190_003.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00015082_005",
+"url": "/xray/library/nih_00015082_005.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00025794_001",
+"url": "/xray/library/nih_00025794_001.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00020725_002",
+"url": "/xray/library/nih_00020725_002.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00017819_009",
+"url": "/xray/library/nih_00017819_009.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00011884_001",
+"url": "/xray/library/nih_00011884_001.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00010475_049",
+"url": "/xray/library/nih_00010475_049.webp",
+"bucket": "normal_ap",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00003459_009",
+"url": "/xray/library/nih_00003459_009.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Clear example of an under-penetrated portable film"
+},
+{
+"id": "nih_00011950_012",
+"url": "/xray/library/nih_00011950_012.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "High diaphragms, poor inspiration"
+},
+{
+"id": "nih_00016472_008",
+"url": "/xray/library/nih_00016472_008.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "rotated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Rotated and tilted, arm over the right chest"
+},
+{
+"id": "nih_00013993_025",
+"url": "/xray/library/nih_00013993_025.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "rotated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Rotated, tilted, lines present"
+},
+{
+"id": "nih_00005814_004",
+"url": "/xray/library/nih_00005814_004.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Under-penetrated with poor inspiration"
+},
+{
+"id": "nih_00004526_015",
+"url": "/xray/library/nih_00004526_015.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Under-penetrated with lines"
+},
+{
+"id": "nih_00013152_007",
+"url": "/xray/library/nih_00013152_007.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00015461_003",
+"url": "/xray/library/nih_00015461_003.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Low contrast, under-penetrated"
+},
+{
+"id": "nih_00017409_001",
+"url": "/xray/library/nih_00017409_001.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00005094_007",
+"url": "/xray/library/nih_00005094_007.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Severely under-penetrated and tilted"
+},
+{
+"id": "nih_00023084_001",
+"url": "/xray/library/nih_00023084_001.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "poor positioning, under-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Poorly positioned, neck in field"
+},
+{
+"id": "nih_00020732_002",
+"url": "/xray/library/nih_00020732_002.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "over-penetrated, rotated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Over-penetrated with lines"
+},
+{
+"id": "nih_00027102_001",
+"url": "/xray/library/nih_00027102_001.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "over-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Over-penetrated"
+},
+{
+"id": "nih_00030249_005",
+"url": "/xray/library/nih_00030249_005.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00007286_011",
+"url": "/xray/library/nih_00007286_011.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": "Severely under-penetrated with lines"
+},
+{
+"id": "nih_00011877_002",
+"url": "/xray/library/nih_00011877_002.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00022325_006",
+"url": "/xray/library/nih_00022325_006.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00012144_035",
+"url": "/xray/library/nih_00012144_035.webp",
+"bucket": "film_quality",
+"finding": "normal",
+"location": "",
+"severity": "",
+"quality": "under-penetrated, poor inspiration",
+"marker": null,
+"view": "AP",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u1"
+],
+"notes": ""
+},
+{
+"id": "nih_00000377_004",
+"url": "/xray/library/nih_00000377_004.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "Enlarged heart; sternal wires and ECG leads present"
+},
+{
+"id": "nih_00004344_013",
+"url": "/xray/library/nih_00004344_013.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "ECG leads present"
+},
+{
+"id": "nih_00005532_000",
+"url": "/xray/library/nih_00005532_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.6
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00023093_009",
+"url": "/xray/library/nih_00023093_009.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.6
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00029906_000",
+"url": "/xray/library/nih_00029906_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "Pacemaker present; also suits unit 12"
+},
+{
+"id": "nih_00006912_007",
+"url": "/xray/library/nih_00006912_007.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00016990_000",
+"url": "/xray/library/nih_00016990_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00009745_000",
+"url": "/xray/library/nih_00009745_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "Pacemaker present; also suits unit 12"
+},
+{
+"id": "nih_00000661_000",
+"url": "/xray/library/nih_00000661_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.52,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "Large globular heart"
+},
+{
+"id": "nih_00015400_001",
+"url": "/xray/library/nih_00015400_001.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00026087_000",
+"url": "/xray/library/nih_00026087_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "low contrast",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00014574_000",
+"url": "/xray/library/nih_00014574_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00020986_000",
+"url": "/xray/library/nih_00020986_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00004534_001",
+"url": "/xray/library/nih_00004534_001.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00012288_000",
+"url": "/xray/library/nih_00012288_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00011322_002",
+"url": "/xray/library/nih_00011322_002.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00002704_029",
+"url": "/xray/library/nih_00002704_029.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00015425_012",
+"url": "/xray/library/nih_00015425_012.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00027797_000",
+"url": "/xray/library/nih_00027797_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "Pacemaker present; also suits unit 12"
+},
+{
+"id": "nih_00021443_000",
+"url": "/xray/library/nih_00021443_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00015719_005",
+"url": "/xray/library/nih_00015719_005.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00004461_000",
+"url": "/xray/library/nih_00004461_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": "ECG leads present"
+},
+{
+"id": "nih_00016414_000",
+"url": "/xray/library/nih_00016414_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00012793_000",
+"url": "/xray/library/nih_00012793_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00003610_013",
+"url": "/xray/library/nih_00003610_013.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "mild",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00026522_000",
+"url": "/xray/library/nih_00026522_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00029805_000",
+"url": "/xray/library/nih_00029805_000.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00007735_016",
+"url": "/xray/library/nih_00007735_016.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00002435_001",
+"url": "/xray/library/nih_00002435_001.webp",
+"bucket": "cardiomegaly",
+"finding": "cardiomegaly",
+"location": "cardiac silhouette",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.55,
+0.62
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u4",
+"xray-u2"
+],
+"notes": ""
+},
+{
+"id": "nih_00012045_009",
+"url": "/xray/library/nih_00012045_009.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "bilateral bases",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.25,
+0.75
+],
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Bilateral basal effusions"
+},
+{
+"id": "nih_00023058_004",
+"url": "/xray/library/nih_00023058_004.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "right base",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.2,
+0.75
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Right effusion with meniscus"
+},
+{
+"id": "nih_00016972_025",
+"url": "/xray/library/nih_00016972_025.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "left base",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.75,
+0.75
+],
+"view": "AP",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Left basal effusion"
+},
+{
+"id": "nih_00013337_000",
+"url": "/xray/library/nih_00013337_000.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "right",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.25,
+0.65
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Large right effusion; implanted port also present"
+},
+{
+"id": "nih_00021565_014",
+"url": "/xray/library/nih_00021565_014.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "left base",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.72,
+0.72
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Left effusion; line present"
+},
+{
+"id": "nih_00021711_016",
+"url": "/xray/library/nih_00021711_016.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "right base",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.25,
+0.68
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Right effusion with meniscus"
+},
+{
+"id": "nih_00019238_016",
+"url": "/xray/library/nih_00019238_016.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "right base",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.28,
+0.72
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "66-80",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Right effusion"
+},
+{
+"id": "nih_00002983_001",
+"url": "/xray/library/nih_00002983_001.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "left",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.72,
+0.68
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Large left effusion"
+},
+{
+"id": "nih_00007916_006",
+"url": "/xray/library/nih_00007916_006.webp",
+"bucket": "effusion",
+"finding": "pleural_effusion",
+"location": "right",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.25,
+0.7
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u5",
+"xray-u2"
+],
+"notes": "Large right effusion with meniscus"
+},
+{
+"id": "nih_00021818_026",
+"url": "/xray/library/nih_00021818_026.webp",
+"bucket": "consolidation",
+"finding": "consolidation",
+"location": "left lower zone",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.72,
+0.62
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Left lower zone consolidation"
+},
+{
+"id": "nih_00005353_000",
+"url": "/xray/library/nih_00005353_000.webp",
+"bucket": "consolidation",
+"finding": "consolidation",
+"location": "right upper and mid zone",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.28,
+0.45
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Dense right upper and mid zone consolidation"
+},
+{
+"id": "nih_00010610_003",
+"url": "/xray/library/nih_00010610_003.webp",
+"bucket": "consolidation",
+"finding": "consolidation",
+"location": "right mid zone",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.32,
+0.5
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Right mid zone consolidation; a line is also present"
+},
+{
+"id": "nih_00001751_000",
+"url": "/xray/library/nih_00001751_000.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.6
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Diffuse bilateral reticular pattern"
+},
+{
+"id": "nih_00000218_005",
+"url": "/xray/library/nih_00000218_005.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral lower zones",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.65
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Bilateral lower zone reticular change"
+},
+{
+"id": "nih_00005577_001",
+"url": "/xray/library/nih_00005577_001.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.35,
+0.5
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Bilateral reticular pattern"
+},
+{
+"id": "nih_00022069_001",
+"url": "/xray/library/nih_00022069_001.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.6
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Coarse bilateral reticular pattern"
+},
+{
+"id": "nih_00018884_004",
+"url": "/xray/library/nih_00018884_004.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.55
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "80+",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Coarse reticular pattern; scoliosis"
+},
+{
+"id": "nih_00001076_000",
+"url": "/xray/library/nih_00001076_000.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.55
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Bilateral reticular pattern"
+},
+{
+"id": "nih_00005164_000",
+"url": "/xray/library/nih_00005164_000.webp",
+"bucket": "interstitial",
+"finding": "interstitial_reticular",
+"location": "bilateral, diffuse",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.3,
+0.5
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u9",
+"xray-u2"
+],
+"notes": "Marked bilateral reticular pattern"
+},
+{
+"id": "nih_00029861_013",
+"url": "/xray/library/nih_00029861_013.webp",
+"bucket": "oedema",
+"finding": "pulmonary_oedema",
+"location": "bilateral perihilar",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.5,
+0.5
+],
+"view": "AP",
+"sex": "female",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Bilateral perihilar airspace opacity; lines present"
+},
+{
+"id": "nih_00017670_005",
+"url": "/xray/library/nih_00017670_005.webp",
+"bucket": "oedema",
+"finding": "pulmonary_oedema",
+"location": "bilateral perihilar",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.5,
+0.5
+],
+"view": "PA",
+"sex": "female",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Bilateral perihilar and interstitial change"
+},
+{
+"id": "nih_00014125_042",
+"url": "/xray/library/nih_00014125_042.webp",
+"bucket": "oedema",
+"finding": "pulmonary_oedema",
+"location": "bilateral perihilar",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.5,
+0.5
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Bilateral perihilar airspace opacity with large heart"
+},
+{
+"id": "nih_00011157_001",
+"url": "/xray/library/nih_00011157_001.webp",
+"bucket": "mass",
+"finding": "mass",
+"location": "right lower zone",
+"severity": "moderate",
+"quality": "",
+"marker": [
+0.3,
+0.58
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "18-30",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Rounded right lower zone mass; left hilar opacity too"
+},
+{
+"id": "nih_00018101_012",
+"url": "/xray/library/nih_00018101_012.webp",
+"bucket": "mass",
+"finding": "mass",
+"location": "right upper zone",
+"severity": "severe",
+"quality": "",
+"marker": [
+0.3,
+0.3
+],
+"view": "PA",
+"sex": "male",
+"ageBand": "31-50",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Large right upper zone mass"
+},
+{
+"id": "nih_00021481_014",
+"url": "/xray/library/nih_00021481_014.webp",
+"bucket": "tubes_lines",
+"finding": "pacemaker",
+"location": "left chest",
+"severity": "",
+"quality": "",
+"marker": [
+0.75,
+0.75
+],
+"view": "AP",
+"sex": "male",
+"ageBand": "51-65",
+"unitIds": [
+"xray-u2"
+],
+"notes": "Pacemaker with leads; portable film"
+}
+]

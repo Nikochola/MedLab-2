@@ -1,5 +1,5 @@
-import { RadiologyComingSoon } from "@/components/RadiologyComingSoon"
+import { redirect } from "next/navigation"
 
 export default function XRayPage() {
-  return <RadiologyComingSoon />
+  redirect("/xray/practice")
 }

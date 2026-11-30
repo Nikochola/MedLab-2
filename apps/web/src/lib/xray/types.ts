@@ -6,6 +6,9 @@ export type XRayPathologyType =
   | "pleural_effusion"
   | "pneumothorax"
   | "cardiomegaly"
+  | "interstitial"
+  | "pulmonary_oedema"
+  | "mass"
 
 export type XRaySeverity = "mild" | "moderate" | "severe"
 export type XRaySourceType = "synthetic" | "nih_kaggle_sample" | "real_clinical"
