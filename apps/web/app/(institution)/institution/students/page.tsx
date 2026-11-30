@@ -90,7 +90,7 @@ export default async function InstitutionStudentsPage({ searchParams }: { search
         <div>
           <p className="institution-eyebrow">People</p>
           <h1 className="institution-title">Students</h1>
-          <p className="institution-subtitle">Manage enrollment and make ownership explicit by assigning every student to a responsible educator in each class.</p>
+          
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {courses.length > 1 ? <form method="get" className="flex items-center gap-2"><select name="courseId" defaultValue={selectedCourse?.id || ""} className="institution-input h-10 min-w-[190px]"><option value="">All classes</option>{courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select><button className="institution-button-secondary h-10">Filter</button></form> : null}
@@ -106,7 +106,7 @@ export default async function InstitutionStudentsPage({ searchParams }: { search
             <div className="flex items-center justify-between border-b border-[#e8e6df] px-5 py-4"><div><h2 className="text-base font-semibold text-[#0e0f12]">Active students</h2><p className="mt-1 text-xs text-[#8a8881]">{students.length} students visible to you</p></div><UsersRound className="h-5 w-5 text-[#0066ff]" /></div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
-                <thead className="bg-[#f5f3ed] text-[10px] uppercase tracking-[0.12em] text-[#77746d]"><tr><th className="px-5 py-3 font-semibold">Student</th><th className="px-4 py-3 font-semibold">Class</th><th className="px-4 py-3 font-semibold">Responsible educator</th><th className="px-5 py-3 font-semibold">Joined</th></tr></thead>
+                <thead className="bg-[#F4F6FA] text-[10px] uppercase tracking-[0.12em] text-[#77746d]"><tr><th className="px-5 py-3 font-semibold">Student</th><th className="px-4 py-3 font-semibold">Class</th><th className="px-4 py-3 font-semibold">Responsible educator</th><th className="px-5 py-3 font-semibold">Joined</th></tr></thead>
                 <tbody className="divide-y divide-[#efede7]">
                   {students.flatMap((student) => student.courses.filter((course) => !selectedCourse || course.id === selectedCourse.id).map((course) => {
                     const currentAssignment = student.educatorAssignments.find((assignment) => assignment.courseId === course.id)

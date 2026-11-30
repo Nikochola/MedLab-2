@@ -1,6 +1,6 @@
 import crypto from "crypto"
 
-import { ALL_TRACKS } from "@/lib/tracks/trackData"
+import { ALL_TRACKS, CATALOG_BY_ID } from "@/lib/tracks/trackData"
 import { hasEnterpriseAccess, listPublishedEnterpriseCases } from "@/server/institution/enterprise"
 import { INVITE_TTL_MS } from "@/server/institution/members"
 import { sendInviteEmail } from "@/server/institution/email"
@@ -59,7 +59,8 @@ export const STARTER_PRACTICE_LIBRARY = ALL_TRACKS.flatMap((track) =>
   }))
 )
 
-export const STARTER_CASE_LIBRARY = STARTER_PRACTICE_LIBRARY.filter((unit) => unit.type === "case")
+// Every live curriculum unit (cases and guided simulations) can be assigned: all of them report completion by unit id.
+export const STARTER_CASE_LIBRARY = STARTER_PRACTICE_LIBRARY.filter((unit) => CATALOG_BY_ID.get(unit.id)?.status === "live")
 
 export async function listInstitutionAssignableCases(context: InstitutionContext) {
   if (!hasEnterpriseAccess(context)) return STARTER_CASE_LIBRARY

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import type { CSSProperties, ReactNode } from "react"
 
-import { InstitutionNav } from "@/components/institution/InstitutionNav"
+import { InstitutionShell } from "@/components/institution/InstitutionShell"
 import { getCurrentInstitutionForUser, getEnterpriseWorkspace } from "@/server/institution"
 import { getSessionWithRole, needsOnboarding } from "@/server/auth/session"
 
@@ -36,20 +36,18 @@ export default async function InstitutionLayout({ children }: { children: ReactN
   const shellStyle = branding ? { "--institution-primary": branding.primaryColor, "--institution-accent": branding.accentColor } as CSSProperties : undefined
 
   return (
-    <div className="institution-shell" style={shellStyle}>
+    <>
       {branding?.faviconUrl ? <link rel="icon" href={branding.faviconUrl} /> : null}
-      <div className="institution-shell-grid">
-        <InstitutionNav
-          institutionName={context.institution.name}
-          role={context.membership.role as "INSTITUTION_ADMIN" | "EDUCATOR"}
-          userName={userName}
-          userEmail={userEmail}
-          brandName={branding?.productName || null}
-          brandLogoUrl={branding?.logoUrl || null}
-          hideMedlabBranding={Boolean(branding?.hideMedlabBranding)}
-        />
-        <section className="min-w-0 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">{children}</section>
-      </div>
-    </div>
+      <InstitutionShell
+        institutionName={context.institution.name}
+        role={context.membership.role as "INSTITUTION_ADMIN" | "EDUCATOR"}
+        brandName={branding?.productName || null}
+        brandLogoUrl={branding?.logoUrl || null}
+        primaryColor={branding?.primaryColor || null}
+        accentColor={branding?.accentColor || null}
+      >
+        {children}
+      </InstitutionShell>
+    </>
   )
 }

@@ -8,9 +8,11 @@ function formatDate(value: string) {
 }
 
 export default async function InstitutionOverviewPage() {
-  const { context } = await requireStarterPortalContext("/institution/overview")
+  const { context, sessionWithRole } = await requireStarterPortalContext("/institution/overview")
   const overview = await getStarterOverview(context)
-  const firstName = context.membership.role === "INSTITUTION_ADMIN" ? "Administrator" : "Educator"
+  const fullName = sessionWithRole.session.user.name?.trim() || ""
+  // "Dr. Elena Vasquez" → "Elena"; fall back to the role when no name is set.
+  const firstName = fullName.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").split(/\s+/)[0] || (context.membership.role === "INSTITUTION_ADMIN" ? "Administrator" : "Educator")
 
   const stats = [
     { label: "Active students", value: overview.studentCount, detail: "Across your visible classes", icon: UsersRound },
@@ -23,11 +25,8 @@ export default async function InstitutionOverviewPage() {
     <main>
       <header className="institution-page-header">
         <div>
-          <p className="institution-eyebrow">{String(context.institution.billing_plan || "Starter").toLowerCase().replace(/^./, (letter) => letter.toUpperCase())} workspace</p>
-          <h1 className="institution-title">Good to see you, {firstName}.</h1>
-          <p className="institution-subtitle">
-            A concise view of class activity, assignments, and the students who may need attention.
-          </p>
+          <h1 className="institution-title" style={{ marginTop: 0 }}>Welcome back, {firstName}</h1>
+          
         </div>
         <Link href="/institution/assignments" className="institution-button-primary">
           <ClipboardList className="h-4 w-4" /> Create assignment
@@ -44,7 +43,7 @@ export default async function InstitutionOverviewPage() {
                 <Icon className="h-4 w-4 text-[#0066ff]" />
               </div>
               <p className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#0e0f12]">{stat.value}</p>
-              <p className="mt-1 text-xs text-[#8a8881]">{stat.detail}</p>
+              
             </article>
           )
         })}
@@ -55,7 +54,6 @@ export default async function InstitutionOverviewPage() {
           <div className="flex items-center justify-between border-b border-[#e8e6df] px-5 py-4">
             <div>
               <h2 className="text-base font-semibold text-[#0e0f12]">Recent student activity</h2>
-              <p className="mt-1 text-xs text-[#8a8881]">Latest case attempts visible to you</p>
             </div>
             <Link href="/institution/analytics" className="inline-flex items-center gap-1 text-xs font-semibold text-[#0066ff]">
               Full analytics <ArrowRight className="h-3.5 w-3.5" />
@@ -95,7 +93,7 @@ export default async function InstitutionOverviewPage() {
                 { label: "Published assignments", value: overview.activeAssignments },
                 { label: "Pending invitations", value: overview.pendingInvites }
               ].map((item) => (
-                <div key={item.label} className="flex items-center justify-between rounded-[10px] bg-[#f5f3ed] px-3.5 py-3">
+                <div key={item.label} className="flex items-center justify-between rounded-[10px] bg-[#F4F6FA] px-3.5 py-3">
                   <span className="text-xs font-medium text-[#65635d]">{item.label}</span>
                   <span className="text-sm font-semibold text-[#0e0f12]">{item.value}</span>
                 </div>
@@ -107,7 +105,7 @@ export default async function InstitutionOverviewPage() {
             <h2 className="text-base font-semibold text-[#0e0f12]">Classes</h2>
             <div className="mt-4 space-y-2">
               {overview.courses.slice(0, 4).map((course) => (
-                <Link key={course.id} href={`/institution/students?courseId=${course.id}`} className="flex items-center justify-between rounded-[10px] border border-[#e4e1d9] bg-white px-3.5 py-3 transition hover:border-[#b9cfff]">
+                <Link key={course.id} href={`/institution/students?courseId=${course.id}`} className="flex items-center justify-between rounded-[10px] border border-[#E3E8F0] bg-white px-3.5 py-3 transition hover:border-[#b9cfff]">
                   <div>
                     <p className="text-sm font-semibold text-[#252521]">{course.name}</p>
                     <p className="mt-0.5 text-[11px] text-[#8a8881]">{course.studentCount} students · {course.educatorCount} educators</p>

@@ -9,6 +9,7 @@ import {
   Building2,
   CircleHelp,
   ClipboardList,
+  Library,
   FileDown,
   GraduationCap,
   LayoutDashboard,
@@ -24,6 +25,7 @@ const baseItems = [
   { href: "/institution/overview", label: "Overview", icon: LayoutDashboard },
   { href: "/institution/courses", label: "Classes", icon: GraduationCap },
   { href: "/institution/students", label: "Students", icon: UsersRound },
+  { href: "/institution/library", label: "Case library", icon: Library },
   { href: "/institution/assignments", label: "Assignments", icon: ClipboardList },
   { href: "/institution/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/institution/reports", label: "Reports", icon: FileDown }

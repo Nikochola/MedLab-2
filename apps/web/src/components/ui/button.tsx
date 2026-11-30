@@ -12,7 +12,7 @@ const buttonVariants = cva(
         default:
           "bg-[#0066FF] text-white border-[1.5px] border-[#0047CC] shadow-[0_3px_0_#0047CC] rounded-[9px]",
         outline:
-          "bg-[#F8F7F2] text-[#0E0F12] border-[1.5px] border-[#D8D5CC] shadow-[0_3px_0_#D8D5CC] rounded-[9px]",
+          "bg-white text-[#0E0F12] border-[1.5px] border-[#D8D5CC] shadow-[0_3px_0_#D8D5CC] rounded-[9px] hover:bg-[#F4F6FA]",
         muted:
           "bg-[#C5C3BB] text-white border-[1.5px] border-[#A8A69F] shadow-[0_3px_0_#A8A69F] rounded-[9px]",
         success:

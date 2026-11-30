@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache"
 import Link from "next/link"
 import { Building2, ExternalLink, Globe2, Save, ShieldCheck } from "lucide-react"
 
+import { SignOutButton } from "@/components/auth/SignOutButton"
 import { getSessionWithRole } from "@/server/auth/session"
 import { checkInstitutionWorkspaceSlugAvailability, getGrowthWorkspace, requireInstitutionRole } from "@/server/institution"
 import { supabaseAdmin } from "@/server/supabaseAdmin"
@@ -14,8 +15,32 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
     redirect("/institution/login?next=/institution/settings")
   }
 
-  const context = await requireInstitutionRole(sessionWithRole.session.user.id, ["INSTITUTION_ADMIN"])
+  const context = await requireInstitutionRole(sessionWithRole.session.user.id, ["INSTITUTION_ADMIN", "EDUCATOR"])
+  const isAdmin = context.membership.role === "INSTITUTION_ADMIN"
   const growth = await getGrowthWorkspace(context)
+  const accountName = sessionWithRole.session.user.name || sessionWithRole.session.user.email
+  const account = (
+    <section className="institution-panel mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-bold text-[#0066FF]">{(accountName || "?").replace(/^(dr|prof)\.?\s+/i, "").slice(0, 1).toUpperCase()}</div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9B9A94]">Your account</p>
+          <p className="truncate text-[15px] font-semibold text-[#0E0F12]">{accountName}</p>
+          <p className="truncate text-[13px] text-[#6B6A65]">{sessionWithRole.session.user.email} · {isAdmin ? "Administrator" : "Educator"} at {context.institution.name}</p>
+        </div>
+      </div>
+      <SignOutButton />
+    </section>
+  )
+
+  if (!isAdmin) {
+    return (
+      <main>
+        <header className="institution-page-header"><div><h1 className="institution-title" style={{ marginTop: 0 }}>Settings</h1></div></header>
+        {account}
+      </main>
+    )
+  }
 
   async function updateSettingsAction(formData: FormData) {
     "use server"
@@ -62,7 +87,8 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
 
   return (
     <main>
-      <header className="institution-page-header"><div><p className="institution-eyebrow">Workspace</p><h1 className="institution-title">Settings</h1><p className="institution-subtitle">Keep your institution identity, workspace address, and regional defaults accurate.</p></div><span className="rounded-full bg-[#eef3ff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0047cc]">{growth.plan}</span></header>
+      <header className="institution-page-header"><div><p className="institution-eyebrow">Workspace</p><h1 className="institution-title">Settings</h1></div><span className="rounded-full bg-[#eef3ff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0047cc]">{growth.plan}</span></header>
+      {account}
       {searchParams?.saved ? <div className="mb-6 flex items-center gap-2 rounded-[11px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm text-[#166534]"><ShieldCheck className="h-4 w-4" /> Settings saved.</div> : null}
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <form action={updateSettingsAction} className="institution-panel p-5">

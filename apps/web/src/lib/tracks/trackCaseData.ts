@@ -40,12 +40,16 @@ export const ECG_SIMULATION_PRESETS: Record<string, ECGWaveformParams> = {
     // Interval Analysis: slight bradycardia to lengthen intervals for measurement
     heartRate: 55,
     rhythm: "bradycardia",
+    prInterval: 190,
+    qrsDuration: 100,
+    qtInterval: 440,
     abnormalities: {},
   },
   "ecg-u6": {
     // Bundle Branch Blocks: normal rate, waveform morphology focus (RBBB-like)
     heartRate: 80,
     rhythm: "normal",
+    qrsDuration: 140,
     abnormalities: { rightAxis: true },
   },
   "ecg-u9": {
@@ -103,6 +107,8 @@ export const ECG_CASE_PRESETS: Record<string, PatientCase> = {
     ecgParams: {
       heartRate: 44,
       rhythm: "bradycardia",
+      avBlock: "mobitz2",
+      qrsDuration: 120,
       abnormalities: { leftAxis: true },
     },
   },

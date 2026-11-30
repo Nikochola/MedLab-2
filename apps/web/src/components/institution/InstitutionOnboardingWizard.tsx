@@ -92,7 +92,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 // Step card header
 function StepHeader({ step, icon: Icon, title, color }: { step: number; icon: typeof Building2; title: string; color: string }) {
   return (
-    <div className="flex items-center gap-4 pb-6" style={{ borderBottom: "1px solid #F0EEE8" }}>
+    <div className="flex items-center gap-4 pb-6" style={{ borderBottom: "1px solid #F4F6FA" }}>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]" style={{ backgroundColor: color + "20" }}>
         <Icon className="h-5 w-5" style={{ color }} />
       </div>
@@ -352,10 +352,10 @@ export function InstitutionOnboardingWizard(input: {
   ]
 
   const inputCls = "h-11 w-full rounded-[9px] px-3.5 text-sm outline-none"
-  const inputStyle = { border: "1.5px solid #E8E6DF", backgroundColor: "#F8F7F2", color: "#0E0F12" }
+  const inputStyle = { border: "1.5px solid #E8E6DF", backgroundColor: "#F4F6FA", color: "#0E0F12" }
 
   return (
-    <div className="min-h-screen px-4 py-10 md:px-8" style={{ backgroundColor: "#F8F7F2" }}>
+    <div className="min-h-screen px-4 py-10 md:px-8" style={{ backgroundColor: "#F4F6FA" }}>
       {/* Top logo */}
       <div className="mx-auto mb-8 max-w-5xl">
         <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 20 }} />
@@ -371,7 +371,7 @@ export function InstitutionOnboardingWizard(input: {
               <div className="flex items-center gap-3">
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]"
-                  style={{ backgroundColor: accountReady ? "#EEF3FF" : "#F8F7F2" }}
+                  style={{ backgroundColor: accountReady ? "#EEF3FF" : "#F4F6FA" }}
                 >
                   {accountReady
                     ? <ShieldCheck className="h-4 w-4" style={{ color: "#0066FF" }} />
@@ -416,7 +416,7 @@ export function InstitutionOnboardingWizard(input: {
                         <div
                           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px]"
                           style={{
-                            backgroundColor: isActive ? "#0066FF" : isComplete ? "#16A34A" : "#F0EEE8",
+                            backgroundColor: isActive ? "#0066FF" : isComplete ? "#16A34A" : "#F4F6FA",
                           }}
                         >
                           {isComplete
@@ -450,7 +450,7 @@ export function InstitutionOnboardingWizard(input: {
                   <Field label="Work Email">
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "#9B9A94" }} />
-                      <input className={inputCls} style={{ ...inputStyle, paddingLeft: 40, backgroundColor: "#F8F7F2", opacity: 0.7 }} disabled value={input.setupLink.workEmail} />
+                      <input className={inputCls} style={{ ...inputStyle, paddingLeft: 40, backgroundColor: "#F4F6FA", opacity: 0.7 }} disabled value={input.setupLink.workEmail} />
                     </div>
                   </Field>
                   <Field label="Password">
@@ -481,7 +481,7 @@ export function InstitutionOnboardingWizard(input: {
                     onClick={sendVerificationCode}
                     disabled={isSendingCode || isActivatingAccount}
                     className="flex h-10 items-center rounded-[9px] px-5 text-sm font-semibold transition-transform active:translate-y-[3px] active:shadow-none disabled:opacity-50"
-                    style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}
+                    style={{ backgroundColor: "#F4F6FA", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}
                   >
                     {isSendingCode ? "Sending..." : verificationSent ? "Resend Code" : "Send Verification Code"}
                   </button>
@@ -534,7 +534,7 @@ export function InstitutionOnboardingWizard(input: {
                   </Field>
                 </div>
 
-                <div className="mt-5 flex flex-col gap-3 rounded-[9px] p-4 sm:flex-row sm:items-center sm:justify-between" style={{ backgroundColor: "#F8F7F2", border: "1.5px dashed #E8E6DF" }}>
+                <div className="mt-5 flex flex-col gap-3 rounded-[9px] p-4 sm:flex-row sm:items-center sm:justify-between" style={{ backgroundColor: "#F4F6FA", border: "1.5px dashed #E8E6DF" }}>
                   <div>
                     <p className="text-sm font-semibold" style={{ color: "#0E0F12" }}>Institution Logo</p>
                     <p className="mt-0.5 text-xs" style={{ color: "#9B9A94" }}>Optional. PNG or JPG, max 2 MB.</p>
@@ -605,7 +605,7 @@ export function InstitutionOnboardingWizard(input: {
                       onClick={() => { setBillingPlan(plan); if (plan !== "ENTERPRISE" && studentAccessPolicy === "SSO") setStudentAccessPolicy("INVITE_ONLY"); setBillingCodeState(null) }}
                       className="rounded-[12px] p-5 text-left transition-all"
                       style={{
-                        backgroundColor: billingPlan === plan ? "#EEF3FF" : "#F8F7F2",
+                        backgroundColor: billingPlan === plan ? "#EEF3FF" : "#F4F6FA",
                         border: billingPlan === plan ? "1.5px solid #C7D9FF" : "1.5px solid #E8E6DF",
                       }}
                     >
@@ -648,7 +648,7 @@ export function InstitutionOnboardingWizard(input: {
 
                   <div className="grid gap-3 md:grid-cols-2">
                     <div className="rounded-[10px] border border-[#C7D9FF] bg-[#EEF3FF] p-4"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4D8AFF]">Included library</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">ECG + Chest X-Ray</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">The full student case library is enabled for every institutional plan.</p></div>
-                    <div className="rounded-[10px] border border-[#E8E6DF] bg-[#F8F7F2] p-4"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9B9A94]">Student access</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">Administrator invitations</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">Students receive controlled access after being assigned to a class.</p></div>
+                    <div className="rounded-[10px] border border-[#E8E6DF] bg-[#F4F6FA] p-4"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9B9A94]">Student access</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">Administrator invitations</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">Students receive controlled access after being assigned to a class.</p></div>
                   </div>
                 </div>
               </div>
@@ -664,7 +664,7 @@ export function InstitutionOnboardingWizard(input: {
 
                 <div className="mt-6 space-y-3">
                   {teamInvites.map((invite, index) => (
-                    <div key={index} className="grid gap-3 rounded-[9px] p-4 md:grid-cols-[1fr_1fr_160px_40px]" style={{ backgroundColor: "#F8F7F2", border: "1.5px solid #E8E6DF" }}>
+                    <div key={index} className="grid gap-3 rounded-[9px] p-4 md:grid-cols-[1fr_1fr_160px_40px]" style={{ backgroundColor: "#F4F6FA", border: "1.5px solid #E8E6DF" }}>
                       <Field label="Name">
                         <input className={inputCls} style={{ ...inputStyle, backgroundColor: "white" }} value={invite.name} onChange={(e) => updateInvite(index, { name: e.target.value })} placeholder="Dr. Avery Carter"
                           onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
@@ -698,7 +698,7 @@ export function InstitutionOnboardingWizard(input: {
 
                 <button type="button" onClick={() => setTeamInvites((c) => [...c, { name: "", email: "", role: "EDUCATOR" }])}
                   className="mt-3 flex h-10 items-center gap-2 rounded-[9px] px-4 text-sm font-semibold"
-                  style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", border: "1.5px solid #E8E6DF" }}>
+                  style={{ backgroundColor: "#F4F6FA", color: "#0E0F12", border: "1.5px solid #E8E6DF" }}>
                   + Add Another
                 </button>
               </div>
@@ -713,7 +713,7 @@ export function InstitutionOnboardingWizard(input: {
                 {currentStep > stepOrder[0] && (
                   <button type="button" onClick={goBack} disabled={isPending || isActivatingAccount}
                     className="flex h-10 items-center rounded-[9px] px-5 text-sm font-semibold transition-transform active:translate-y-[3px] active:shadow-none disabled:opacity-50"
-                    style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}>
+                    style={{ backgroundColor: "#F4F6FA", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}>
                     Back
                   </button>
                 )}
@@ -727,7 +727,7 @@ export function InstitutionOnboardingWizard(input: {
                   <>
                     <button type="button" onClick={() => submit(true)} disabled={isPending}
                       className="flex h-10 items-center rounded-[9px] px-5 text-sm font-semibold transition-transform active:translate-y-[3px] active:shadow-none disabled:opacity-50"
-                      style={{ backgroundColor: "#F8F7F2", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}>
+                      style={{ backgroundColor: "#F4F6FA", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}>
                       Skip Invites
                     </button>
                     <button type="button" onClick={() => submit(false)} disabled={isPending}

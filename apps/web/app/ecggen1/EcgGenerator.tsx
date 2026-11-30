@@ -2,7 +2,7 @@
 
 import { useRef, useState, useCallback } from "react"
 import { ECGDisplay, ECGDisplayHandle } from "@/components/ecg/ECGDisplay"
-import { ECGWaveformParams, generateRandomECGParams } from "@/components/ecg/ECGWaveformGenerator"
+import { ECGWaveformParams, generateRandomECGParams, resolveIntervals } from "@/components/ecg/ECGWaveformGenerator"
 
 const RHYTHMS = ["normal", "afib", "bradycardia", "tachycardia"] as const
 
@@ -35,6 +35,7 @@ export default function ECGGeneratorPage() {
     abnormalities: {},
   })
   const [zoom, setZoom] = useState(1)
+  const intervals = resolveIntervals(params)
   const displayRef = useRef<ECGDisplayHandle>(null)
 
   const handleDownload = useCallback(() => {
@@ -135,6 +136,56 @@ export default function ECGGeneratorPage() {
                 {params.heartRate} bpm
               </span>
             </div>
+          </section>
+
+          {/* Intervals */}
+          <section>
+            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">Intervals</h2>
+            <div className="flex flex-col gap-3">
+              {([
+                ["PR", "prInterval", 80, 400, intervals.prMs],
+                ["QRS", "qrsDuration", 60, 200, intervals.qrsMs],
+                ["QT", "qtInterval", 250, 650, intervals.qtMs],
+              ] as const).map(([label, key, min, max, value]) => (
+                <div key={key} className="flex items-center gap-3">
+                  <span className="w-9 text-xs font-semibold text-zinc-400">{label}</span>
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={10}
+                    value={value}
+                    onChange={(e) => setParams((prev) => ({ ...prev, [key]: Number(e.target.value) }))}
+                    className="flex-1 accent-rose-500"
+                  />
+                  <span className="text-sm font-mono w-16 text-right text-zinc-200">{value} ms</span>
+                </div>
+              ))}
+              <p className="text-xs text-zinc-500">QTc (Bazett): {intervals.qtcMs} ms</p>
+              <button
+                type="button"
+                onClick={() => setParams((prev) => ({ ...prev, prInterval: undefined, qrsDuration: undefined, qtInterval: undefined }))}
+                className="self-start text-xs text-zinc-400 underline hover:text-zinc-200"
+              >
+                Reset to defaults
+              </button>
+            </div>
+          </section>
+
+          {/* AV conduction */}
+          <section>
+            <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">AV conduction</h2>
+            <select
+              value={params.avBlock ?? ""}
+              onChange={(e) => setParams((prev) => ({ ...prev, avBlock: (e.target.value || undefined) as ECGWaveformParams["avBlock"] }))}
+              className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm text-zinc-200"
+            >
+              <option value="">Normal</option>
+              <option value="first">First-degree block</option>
+              <option value="mobitz1">Mobitz I (Wenckebach)</option>
+              <option value="mobitz2">Mobitz II</option>
+              <option value="complete">Complete heart block</option>
+            </select>
           </section>
 
           {/* Rhythm */}

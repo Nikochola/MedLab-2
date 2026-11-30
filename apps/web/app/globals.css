@@ -155,16 +155,12 @@
 }
 
 @layer components {
+  /* Faculty portal — styled to match the student app (white canvas, #E8E6DF hairlines, flat cards). */
   .institution-shell {
-    @apply min-h-screen;
     --institution-primary: #0066ff;
     --institution-primary-dark: color-mix(in srgb, var(--institution-primary) 72%, black);
     --institution-accent: #eef3ff;
-    background:
-      linear-gradient(rgba(14, 15, 18, 0.018) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(14, 15, 18, 0.018) 1px, transparent 1px),
-      #f7f6f1;
-    background-size: 28px 28px;
+    background: #ffffff;
   }
 
   .institution-shell-grid {
@@ -172,15 +168,15 @@
   }
 
   .institution-rail {
-    @apply relative z-20 flex border-b border-[#dfddd5] bg-[#fdfcf8] lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:border-b-0 lg:border-r;
+    @apply relative z-20 flex border-b border-[#E8E6DF] bg-white lg:sticky lg:top-0 lg:h-screen lg:flex-col lg:border-b-0 lg:border-r;
   }
 
   .institution-brand-block {
-    @apply hidden border-b border-[#e8e6df] px-6 pb-6 pt-7 lg:block;
+    @apply hidden border-b border-[#E8E6DF] px-6 pb-6 pt-7 lg:block;
   }
 
   .institution-nav {
-    @apply flex flex-1 gap-1 overflow-x-auto px-3 py-3 lg:flex-col lg:overflow-visible lg:px-4 lg:py-5;
+    @apply flex flex-1 gap-1 overflow-x-auto px-3 py-3 lg:flex-col lg:overflow-visible lg:px-3 lg:py-4;
     scrollbar-width: none;
   }
 
@@ -189,41 +185,39 @@
   }
 
   .institution-nav-link {
-    @apply inline-flex shrink-0 items-center gap-2 rounded-[9px] px-3 py-2.5 text-[13px] font-medium text-[#65635d] transition-colors hover:bg-[#f0eee8] hover:text-[#0e0f12] lg:w-full;
+    @apply inline-flex shrink-0 items-center gap-3 rounded-[9px] border-[1.5px] border-transparent px-4 py-3 text-[15px] font-medium text-[#6B6A65] transition-colors hover:border-[#E8E6DF] hover:bg-[#F5F5F3] hover:text-[#0E0F12] lg:w-full;
   }
 
   .institution-nav-link[data-active="true"] {
-    @apply text-white;
-    background: var(--institution-primary);
-    box-shadow: 0 3px 0 var(--institution-primary-dark);
+    @apply border-[#C7D9FF] bg-[#EEF3FF] text-[#0066FF];
   }
 
   .institution-user-card {
-    @apply hidden border-t border-[#e8e6df] p-4 lg:block;
+    @apply hidden border-t border-[#E8E6DF] p-4 lg:block;
   }
 
   .institution-page-header {
-    @apply mb-7 flex flex-col gap-4 border-b border-[#d8d5cc] pb-6 sm:flex-row sm:items-end sm:justify-between;
+    @apply mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between;
   }
 
   .institution-eyebrow {
-    @apply text-[10px] font-bold uppercase tracking-[0.18em] text-[#7a7770];
+    @apply text-[13px] font-semibold uppercase tracking-[0.06em] text-[#9B9A94];
   }
 
   .institution-title {
-    @apply mt-2 text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-none tracking-[-0.035em] text-[#0e0f12];
+    @apply mt-1.5 text-[clamp(1.75rem,2.6vw,2.15rem)] font-semibold leading-tight tracking-[-0.03em] text-[#0E0F12];
   }
 
   .institution-subtitle {
-    @apply mt-3 max-w-2xl text-sm leading-6 text-[#6b6a65];
+    @apply mt-2 max-w-2xl text-[16px] leading-7 text-[#6B6A65];
   }
 
   .institution-stat-card {
-    @apply rounded-[14px] border border-[#dedbd2] bg-[#fffefa] p-5 shadow-[0_4px_0_rgba(14,15,18,0.055)];
+    @apply rounded-[16px] border-[1.5px] border-[#E8E6DF] bg-white p-5;
   }
 
   .institution-panel {
-    @apply rounded-[16px] border border-[#dedbd2] bg-[#fffefa] shadow-[0_4px_0_rgba(14,15,18,0.045)];
+    @apply rounded-[16px] border-[1.5px] border-[#E8E6DF] bg-white;
   }
 
   .institution-button-primary {
@@ -234,11 +228,11 @@
   }
 
   .institution-button-secondary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[9px] border border-[#d8d5cc] bg-[#fffefa] px-4 text-sm font-semibold text-[#353431] shadow-[0_3px_0_#d8d5cc] transition-transform active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-[9px] border-[1.5px] border-[#E8E6DF] bg-white px-4 text-sm font-semibold text-[#0E0F12] shadow-[0_3px_0_#E8E6DF] transition-transform active:translate-y-[3px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .institution-input {
-    @apply h-11 w-full rounded-[9px] border border-[#d8d5cc] bg-white px-3.5 text-sm text-[#0e0f12] outline-none transition;
+    @apply h-11 w-full rounded-[9px] border-[1.5px] border-[#E8E6DF] bg-white px-3.5 text-sm text-[#0e0f12] outline-none transition;
   }
 
   .institution-input:focus {
@@ -351,5 +345,46 @@
   .animate-halo-orbit,
   .animate-stagger-rise {
     animation: none !important;
+  }
+}
+
+/* Print layout for institution reports (e.g. the competency report). */
+@media print {
+  .institution-rail,
+  .institution-topbar,
+  .institution-mobile-nav {
+    display: none !important;
+  }
+  .institution-shell,
+  .institution-shell > div,
+  .institution-main {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .institution-main > div {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .competency-report .institution-panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .competency-report table {
+    min-width: 0 !important;
+    font-size: 10px;
+  }
+}
+
+/* Portal selects: custom chevron with breathing room instead of the native arrow hugging the edge. */
+@layer components {
+  select.institution-input {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239B9A94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.9rem center;
+    background-size: 16px 16px;
   }
 }

@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext"
 import { useStudentStats } from "@/lib/hooks/useStudentStats"
 import { StudentAssignments } from "@/components/institution/StudentAssignments"
+import { FacultyNudge } from "@/components/student/FacultyNudge"
 
 // ── Training tracks ─────────────────────────────────────────────────────
 
@@ -153,6 +154,8 @@ export default function LearnPage() {
             ))}
           </div>
         </div>
+
+        <FacultyNudge />
 
         {/* Review prompt */}
         <div

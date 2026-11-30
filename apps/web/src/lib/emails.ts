@@ -1,6 +1,20 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY || "re_mock_key");
+let resendClient: Resend | null = null;
+
+// Throws instead of silently using a fake key, so missing config surfaces in production.
+function getResend(): Resend {
+    if (resendClient) return resendClient;
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+        if (process.env.NODE_ENV === "production") {
+            throw new Error("RESEND_API_KEY is not set; emails cannot be sent.");
+        }
+        console.warn("[emails] RESEND_API_KEY is not set; using a placeholder key in development.");
+    }
+    resendClient = new Resend(apiKey || "re_dev_placeholder");
+    return resendClient;
+}
 
 interface SendInviteEmailProps {
     email: string;
@@ -19,7 +33,7 @@ export async function sendInviteEmail({
     inviteLink,
 }: SendInviteEmailProps) {
     try {
-        const { data, error } = await resend.emails.send({
+        const { data, error } = await getResend().emails.send({
             from: "MedLab <onboarding@medlab.edu>", // Replace with verified domain in production
             to: [email],
             subject: `You've been invited to ${institutionName} on MedLab`,

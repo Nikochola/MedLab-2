@@ -71,7 +71,7 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
         <div>
           <p className="institution-eyebrow">People</p>
           <h1 className="institution-title">Educators</h1>
-          <p className="institution-subtitle">Invite teaching staff, assign them to classes, and see how many students they currently support.</p>
+          
         </div>
       </header>
 
@@ -93,7 +93,7 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-[#f5f3ed] text-[10px] uppercase tracking-[0.12em] text-[#77746d]">
+                <thead className="bg-[#F4F6FA] text-[10px] uppercase tracking-[0.12em] text-[#77746d]">
                   <tr><th className="px-5 py-3 font-semibold">Educator</th><th className="px-4 py-3 font-semibold">Classes</th><th className="px-4 py-3 font-semibold">Assigned students</th><th className="px-5 py-3 font-semibold">Status</th></tr>
                 </thead>
                 <tbody className="divide-y divide-[#efede7]">
