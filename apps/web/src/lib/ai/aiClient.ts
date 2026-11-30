@@ -1,8 +1,12 @@
 import { GoogleGenerativeAI } from "@google/generative-ai"
+import { redactPII } from "./redact"
 
-const API_KEY = process.env.GEMINI_API_KEY || ""
-
-const genAI = API_KEY ? new GoogleGenerativeAI(API_KEY) : null
+// The AI tutor runs on Groq's free tier by default: open models, and Groq does not train on or keep
+// API inputs. Gemini is an optional fallback, used only if GEMINI_API_KEY is set (use a paid key:
+// Gemini's free tier lets Google use prompts to improve its products).
+const GROQ_API_KEY = process.env.GROQ_API_KEY || ""
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || ""
+const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null
 
 export type CaseFeedbackResource = {
   title: string
@@ -30,30 +34,61 @@ type StructuredAssessment = {
   diagnosis?: string
 }
 
-const DEFAULT_MODEL = "gemini-1.5-flash"
+type ModelChoice = { provider: "groq" | "gemini"; model: string }
 
-export async function generateAIResponse(prompt: string, model: string = DEFAULT_MODEL) {
-  if (!genAI) {
-    throw new Error("Missing GEMINI_API_KEY")
+function unique(list: Array<string | undefined>) {
+  return list.filter((m, i, all): m is string => Boolean(m) && all.indexOf(m) === i)
+}
+
+// Strongest first. When one model hits its free daily limit or fails, the next one answers.
+const MODEL_CHAIN: ModelChoice[] = [
+  ...(GROQ_API_KEY
+    ? unique([process.env.GROQ_MODEL, "openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"]).map((model) => ({ provider: "groq" as const, model }))
+    : []),
+  ...(genAI ? unique([process.env.GEMINI_MODEL, "gemini-2.5-flash"]).map((model) => ({ provider: "gemini" as const, model })) : []),
+]
+
+const REQUEST_TIMEOUT_MS = 20_000
+
+async function callGroq(model: string, prompt: string) {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${GROQ_API_KEY}` },
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], temperature: 0.4, max_completion_tokens: 2048 }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  })
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "")
+    throw new Error(`Groq ${response.status} (${model}): ${detail.slice(0, 200)}`)
   }
+  const data = await response.json()
+  const text = data?.choices?.[0]?.message?.content
+  if (typeof text !== "string" || !text.trim()) throw new Error(`Groq returned no text (${model})`)
+  return text
+}
 
-  try {
-    // Some keys/regions prefer v1 explicitly
-    const model_instance = genAI.getGenerativeModel({ model })
-    const result = await model_instance.generateContent(prompt)
-    const response = await result.response
-    return response.text()
-  } catch (error: any) {
-    console.error(`Error with model ${model}:`, error)
+async function callGemini(model: string, prompt: string) {
+  if (!genAI) throw new Error("Missing GEMINI_API_KEY")
+  const result = await genAI.getGenerativeModel({ model }).generateContent(prompt)
+  return (await result.response).text()
+}
 
-    // Automatic fallback to gemini-pro if flash fails with a 404
-    if (error.message?.includes("404") && model !== "gemini-pro") {
-      console.log("Attempting fallback to gemini-pro...")
-      return generateAIResponse(prompt, "gemini-pro")
+export async function generateAIResponse(prompt: string) {
+  if (!MODEL_CHAIN.length) {
+    throw new Error("No AI provider configured: set GROQ_API_KEY")
+  }
+  // Single choke point: nothing identifying leaves the app for the AI provider.
+  const safePrompt = redactPII(prompt)
+  let lastError: unknown = null
+  for (const choice of MODEL_CHAIN) {
+    try {
+      return choice.provider === "groq" ? await callGroq(choice.model, safePrompt) : await callGemini(choice.model, safePrompt)
+    } catch (error) {
+      lastError = error
+      console.error(`[ai] ${choice.provider}/${choice.model} failed:`, error instanceof Error ? error.message : error)
     }
-
-    throw error
   }
+  throw lastError instanceof Error ? lastError : new Error("All AI providers failed")
 }
 
 export async function validateAnswerWithAI(
