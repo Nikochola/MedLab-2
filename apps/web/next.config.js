@@ -32,6 +32,7 @@ loadEnvFile(path.resolve(__dirname, "../../.env"))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["@medlab/curriculum", "@medlab/ecg"],
   eslint: {
     ignoreDuringBuilds: true
   }

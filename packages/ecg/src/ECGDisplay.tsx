@@ -8,6 +8,8 @@ interface ECGDisplayProps {
   zoom?: number
   onZoomChange?: (zoom: number) => void
   fitToContainer?: boolean
+  /** Cap on the canvas pixel ratio (default 2). Lower it when the display is shown scaled down. */
+  maxPixelRatio?: number
 }
 
 export interface ECGDisplayHandle {
@@ -15,7 +17,7 @@ export interface ECGDisplayHandle {
 }
 
 export const ECGDisplay = forwardRef<ECGDisplayHandle, ECGDisplayProps>(
-function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false }, ref) {
+function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, maxPixelRatio = 2 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
   useImperativeHandle(ref, () => ({
@@ -86,7 +88,7 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false }, 
 
     if (fitToContainer && !containerWidth) return
 
-    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1
+    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, maxPixelRatio) : 1
 
     /* ------------------------------
        CANVAS SIZING
@@ -156,15 +158,30 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false }, 
        DRAW 12 SHORT LEADS (2.5 sec)
     ------------------------------ */
 
-    const shortParams = { ...params, duration: 2.5 }
+    // One 10-second recording; each column shows the next 2.5 s window of it, like a real 12-lead printout.
+    const fullParams = { ...params, duration: 10 }
 
     GRID.forEach((row, rowIndex) => {
       row.forEach((lead, colIndex) => {
-        const waveform = generateECGWaveform(lead, shortParams)
+        const waveform = generateECGWaveform(lead, fullParams).filter((point) => point.x >= colIndex * 2.5 && point.x < (colIndex + 1) * 2.5)
         const x0 = colIndex * colWidth
         const y0 = marginTop + rowIndex * rowHeight
 
-        drawLeadStrip(ctx, waveform, x0, y0, colWidth, rowHeight, lead)
+        // Leave a small gap at each lead change (like a printed 12-lead) so one column's
+        // last beat does not visually run into the next lead's first partial beat.
+        const gap = colIndex === 0 ? 0 : 10
+        drawLeadStrip(ctx, waveform, x0 + gap, y0, colWidth - gap, rowHeight, lead)
+        if (colIndex > 0) {
+          const midY = y0 + rowHeight / 2
+          ctx.save()
+          ctx.strokeStyle = "#111"
+          ctx.lineWidth = 1.2
+          ctx.beginPath()
+          ctx.moveTo(x0 + 3, midY - 8)
+          ctx.lineTo(x0 + 3, midY + 8)
+          ctx.stroke()
+          ctx.restore()
+        }
       })
     })
 
@@ -200,7 +217,7 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false }, 
       ctx.drawImage(logo, totalWidth - logoW - 12, totalHeight - logoH - 10, logoW, logoH)
       ctx.restore()
     }
-  }, [params, fitToContainer, containerWidth])
+  }, [params, fitToContainer, containerWidth, maxPixelRatio])
 
   return (
     <div
