@@ -11,6 +11,7 @@ import {
   COMPETENCY_MAP,
   CURRICULUM_CATALOG,
   SEMESTER_TEMPLATES,
+  CATALOG_BY_ID,
   type CatalogUnit,
   type CompetencyId,
 } from "@/lib/tracks/trackData"
@@ -274,12 +275,15 @@ export default async function InstitutionLibraryPage({ searchParams = {} }: { se
                 </summary>
                 <div className="border-t-[1.5px] border-[#F0F2F5] px-4 pb-4 pt-3">
                   <ol className="space-y-1.5">
-                    {template.weeks.map((week) => (
-                      <li key={week.week} className="flex gap-3 text-[13px] leading-5">
-                        <span className="w-[52px] shrink-0 font-semibold tabular-nums text-[#0066FF]">Week {week.week}</span>
-                        <span className="text-[#353431]">{week.title}</span>
-                      </li>
-                    ))}
+                    {template.weeks.map((week) => {
+                      const live = week.unitIds.some((unitId) => CATALOG_BY_ID.get(unitId)?.status === "live")
+                      return (
+                        <li key={week.week} className="flex gap-3 text-[13px] leading-5">
+                          <span className={`w-[52px] shrink-0 font-semibold tabular-nums ${live ? "text-[#0066FF]" : "text-[#9B9A94]"}`}>Week {week.week}</span>
+                          <span className={live ? "text-[#353431]" : "text-[#9B9A94]"}>{week.title}{live ? "" : " (coming soon, skipped)"}</span>
+                        </li>
+                      )
+                    })}
                   </ol>
                   <form action={applyPlanAction} className="mt-4 space-y-2.5">
                     <input type="hidden" name="template_id" value={template.id} />

@@ -35,7 +35,10 @@ export async function applySemesterTemplate(input: {
 
   const created: string[] = []
   for (const week of template.weeks) {
-    const objectives = week.unitIds
+    // Only live units can be assigned. Weeks whose units are all still in preparation are skipped.
+    const unitIds = week.unitIds.filter((unitId) => CATALOG_BY_ID.get(unitId)?.status === "live")
+    if (!unitIds.length) continue
+    const objectives = unitIds
       .flatMap((unitId) => CATALOG_BY_ID.get(unitId)?.objectives || [])
       .slice(0, 4)
     const instructions = [
@@ -48,11 +51,12 @@ export async function applySemesterTemplate(input: {
       courseId: input.courseId,
       title: `Week ${week.week}: ${week.title}`,
       instructions,
-      caseIds: week.unitIds,
+      caseIds: unitIds,
       dueAt: `${addDays(input.startDate, week.week * 7 - 1)}T23:59`,
     })
     created.push(id)
   }
+  if (!created.length) throw new Error("None of this plan's units are available yet")
   return created
 }
 

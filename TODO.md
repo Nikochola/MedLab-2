@@ -7,9 +7,9 @@
 4. Start exam mode. It's the feature that makes MedLab hard to cancel.
 
 ## Housekeeping
-- [ ] Update `LAUNCH_PLAN.md`. It still lists `/institutions`, `/educators`, `/pricing` and `/cases` as built, but the restructure removed them.
-- [ ] Run a full production build of both apps.
-- [ ] Remove the old datasets from git (`chest_xray/`, `chest_ct_scan/`, about 18,600 files). The NIH data is already git-ignored.
+- [x] Update `LAUNCH_PLAN.md`. It still lists `/institutions`, `/educators`, `/pricing` and `/cases` as built, but the restructure removed them.
+- [x] Run a full production build of both apps.
+- [x] Remove the old datasets from git (`chest_xray/`, `chest_ct_scan/`, about 18,600 files). They stay in git history; rewriting history is a separate decision.
 
 ## Radiology (chest X-ray)
 The code is mostly built but switched off. What's missing is real images. Spec: `docs/xray-image-library-spec.md`.
@@ -74,7 +74,7 @@ Plan: `docs/plans/lms-integration.md`
 - [ ] Make the AI tutor reliable, with cost limits and a fallback when the provider fails.
 - [ ] Remove the "Coming soon" placeholders.
 - [ ] Replace the mock data on the student "More" page.
-- [ ] ECG sheets: keep them at a fixed size so they don't resize or squish when the window or container changes size.
+- [x] ECG sheets: keep them at a fixed size so they don't resize or squish when the window or container changes size.
 
 ## Marketing site
 - [x] Security page (`/security`), with a link in the header and footer.
@@ -109,7 +109,7 @@ Plan: `docs/plans/lms-integration.md`
 - [ ] Automated end-to-end tests of the main flows.
 - [ ] Type checks and tests on every pull request.
 - [ ] Error monitoring and an uptime check.
-- [ ] Remove the database dump files committed to the repo, after checking them for real user data.
+- [x] Remove the database dump files committed to the repo, after checking them for real user data. (Only an empty schema dump was committed; no user data.)
 
 ## Implementation plan
 
@@ -122,13 +122,13 @@ The order:
 
 Durations are rough estimates for one developer. Radiology runs alongside the rest, because its slow part is the clinician's review, not code.
 
-### Phase 1: Ship what's done (2–3 days)
-1. Commit in small, logical commits and push to `medlab2`.
-2. Run a production build of both apps and fix what breaks.
-3. Run the portal walkthrough and fix what it turns up.
-4. Remove the old datasets and database dumps from git.
-5. Update `LAUNCH_PLAN.md`.
-6. Fix ECG sheet sizing: draw each sheet at a fixed size and scale it as a whole, as the RhythmLab hero monitor already does.
+### Phase 1: Ship what's done (2–3 days) — done 30 Nov 2026
+1. ~~Commit in small, logical commits and push to `medlab2`.~~ Done.
+2. ~~Run a production build of both apps and fix what breaks.~~ Done.
+3. ~~Run the portal walkthrough and fix what it turns up.~~ Done.
+4. ~~Remove the old datasets and database dumps from git.~~ Done.
+5. ~~Update `LAUNCH_PLAN.md`.~~ Done.
+6. ~~Fix ECG sheet sizing: draw each sheet at a fixed size and scale it as a whole, as the RhythmLab hero monitor already does.~~ Done.
 
 ### Phase 2: A school can start without us (1–2 weeks)
 1. Request access: auto-reply, an internal alert, validation and rate limiting.
