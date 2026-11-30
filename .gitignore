@@ -46,3 +46,12 @@ dump.sql
 schema_dump.sql
 
 .claude
+**/.next-preview/
+.playwright-mcp/
+
+# Raw medical image datasets (large, never commit)
+nih_chest_xray/
+chestx_det/
+chest_xray/
+chest_ct_scan/
+**/.next-build/
