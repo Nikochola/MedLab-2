@@ -10,7 +10,7 @@ import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
 export const metadata: Metadata = {
   title: "About MedLab",
   description:
-    "MedLab is a clinical reasoning platform for medical schools: clinician-reviewed cases, structured feedback and competency reporting for faculty.",
+    "MedLab is a clinical reasoning platform for medical schools: objective-driven cases, structured feedback and competency reporting for faculty.",
   alternates: { canonical: "/about" },
 }
 
@@ -85,8 +85,8 @@ function Approach() {
   const principles = [
     {
       number: "01",
-      title: "Clinician-reviewed content",
-      body: "Every case and simulation is reviewed by practising clinicians and written against explicit learning objectives, so faculty know exactly what each unit teaches and assesses.",
+      title: "Built on learning objectives",
+      body: "Every case and simulation is written against explicit learning objectives and current clinical guidelines, so faculty know exactly what each unit teaches and assesses before they assign it.",
     },
     {
       number: "02",

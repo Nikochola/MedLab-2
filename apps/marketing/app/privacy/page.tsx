@@ -41,14 +41,14 @@ export default function PrivacyPage() {
 
           <Section title="Overview">
             <P>MedLab (“we”, “us”, or “our”) operates the MedLab platform — a medical education tool for students and institutions. This Privacy Policy explains what data we collect, how we use it, and the choices you have. By using MedLab, you agree to the practices described here.</P>
-            <P>We do not sell your personal data. We do not use your data to train AI models without explicit consent. Medical education data is handled with the same care we would expect from any platform we would trust with our own learning.</P>
+            <P>We do not sell your personal data. We do not use your data, or let our AI provider use it, to train AI models. Medical education data is handled with the same care we would expect from any platform we would trust with our own learning.</P>
           </Section>
 
           <Section title="Information We Collect">
             <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Account information.</strong> When you sign up, we collect your email address, name, and a password hash. Institutional accounts may include your university affiliation.</P>
             <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Usage data.</strong> We record your interactions with cases — answers submitted, time spent, hints requested, and performance scores. This data powers your progress dashboard and the analytics visible to your institution if applicable.</P>
             <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Device and log data.</strong> Standard server logs: IP address, browser type, device type, pages visited, and timestamps. Used for security, debugging, and aggregate analytics.</P>
-            <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Payment information.</strong> We use Paddle as our payment processor. We never see or store your full card details — Paddle handles all payment data under their own PCI-DSS compliance.</P>
+            <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Payment information.</strong> Students who pay for themselves pay through Dodo Payments. We never see or store your full card details — Dodo Payments handles all payment data under its own PCI-DSS compliance. Institutions are invoiced directly.</P>
           </Section>
 
           <Section title="How We Use Your Information">
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
 
           <Section title="Institutional Accounts">
             <P>If you access MedLab through a university or medical school, your institution’s administrator may have access to your performance data, including case scores, completion rates, and reasoning analytics. This is disclosed at the point of enrollment.</P>
-            <P>Institutions are considered joint data controllers for the data their students generate within the platform. Our Data Processing Agreement (DPA) governs this relationship and is available upon request.</P>
+            <P>For students who use MedLab through their institution, the institution is the data controller and MedLab processes the data on its behalf (under FERPA, as a school official). Our Data Processing Agreement (DPA) governs this relationship and is available on request.</P>
           </Section>
 
           <Section title="Data Retention">

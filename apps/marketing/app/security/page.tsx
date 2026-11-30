@@ -85,7 +85,7 @@ const COMMITMENTS = [
   {
     tag: "delete",
     title: "Deleted when you ask",
-    body: "Remove a student, a class or the whole institution and the personal data goes within 30 days, unless the law requires us to keep it.",
+    body: "Ask us to delete a student, a class or the whole institution and the personal data goes within 30 days, unless the law requires us to keep it.",
   },
 ]
 
@@ -159,12 +159,10 @@ function Access() {
 
 const PROCESSORS = [
   { name: "Supabase", purpose: "Database, authentication and file storage", data: "Account details, coursework, scores" },
-  { name: "Vercel", purpose: "Hosting the MedLab apps", data: "Requests in transit, server logs" },
-  { name: "Google (Gemini API)", purpose: "The AI tutor's replies", data: "Case content and the student's answer, no name or email" },
+  { name: "Vercel", purpose: "Hosting the MedLab apps and teaching images", data: "Requests in transit, server logs" },
+  { name: "Groq", purpose: "The AI tutor's replies, from open models", data: "Case content and the student's answer, no name or email. Not kept or used for training." },
   { name: "Resend", purpose: "Invitations and account email", data: "Name and email address" },
-  { name: "Cloudflare R2", purpose: "Storing radiology images", data: "Teaching images only, no student data" },
   { name: "Dodo Payments", purpose: "Individual student subscriptions", data: "Billing details for students who pay themselves" },
-  { name: "DataFast", purpose: "Visitor statistics on the public website", data: "Anonymous page views, no cookies" },
 ]
 
 function Processors() {
@@ -210,10 +208,10 @@ type Status = "ready" | "on request"
 const PAPERWORK: { item: string; detail: string; status: Status }[] = [
   { item: "Data Processing Agreement", detail: "Our standard DPA, signed before any student data arrives.", status: "ready" },
   { item: "FERPA and GDPR", detail: "MedLab acts as a school official / processor. Your institution stays in control of the records.", status: "ready" },
-  { item: "Security questionnaire", detail: "Send us your institution's form. We return it within five working days.", status: "ready" },
+  { item: "Security questionnaire", detail: "Send us your institution's form. We aim to return it within five working days.", status: "ready" },
   { item: "Single sign-on", detail: "SAML or OIDC through your identity provider, on the Enterprise plan.", status: "on request" },
   { item: "Accessibility report", detail: "A VPAT covering the student and faculty apps against WCAG 2.1 AA.", status: "on request" },
-  { item: "Data export", detail: "Every attempt, score and report as CSV, at any time, from the faculty portal.", status: "ready" },
+  { item: "Data export", detail: "Attempts, scores and reports as CSV from the faculty portal, and a full export of everything your institution holds, at any time.", status: "ready" },
 ]
 
 function Procurement() {
@@ -265,7 +263,7 @@ function Close() {
         <div>
           <h3 className="m-0 text-[18px] font-bold tracking-[-0.02em] text-[#0E0F12]">Found a vulnerability?</h3>
           <p className="m-0 mt-3 text-[16px] leading-[1.6] text-[#4A4A48]">
-            Email us with the details and how to reproduce it. We reply within two working days and will not take action against good-faith research.
+            Email us with the details and how to reproduce it. We aim to reply within two working days and will not take action against good-faith research.
           </p>
           <a href={`mailto:${CONTACT}?subject=Security%20report`} className={`${mono.className} mt-4 inline-block text-[14px] text-[#0066FF] hover:underline`}>
             {CONTACT}

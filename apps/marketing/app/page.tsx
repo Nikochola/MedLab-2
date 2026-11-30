@@ -16,7 +16,7 @@ import { DEMO_BOOKING_URL } from "./lib/runtimeUrls"
 export const metadata: Metadata = {
   title: { absolute: "MedLab | The clinical reasoning platform for medical schools" },
   description:
-    "Clinical reasoning practice for your whole cohort: clinician-reviewed cases, unlimited ECGs from RhythmLab, and a faculty portal that turns every attempt into evidence.",
+    "Clinical reasoning practice for your whole cohort: objective-driven cases, unlimited ECGs from RhythmLab, real chest radiographs, and a faculty portal that turns every attempt into evidence.",
   alternates: { canonical: "/" },
 }
 
@@ -64,7 +64,7 @@ function Hero() {
           Clinical reasoning, practised by every student.
         </h1>
         <p className="m-0 mt-6 max-w-[54ch] text-[18px] leading-[1.6] text-[#4A4A48] md:text-[19px]">
-          Clinician-reviewed cases, unlimited ECGs, chest radiology and a faculty portal that turns every attempt into evidence of how your students reason.
+          Guideline-based cases, unlimited ECGs, chest radiology and a faculty portal that turns every attempt into evidence of how your students reason.
         </p>
         <div className="mt-9">
           <Actions openFromQuery />
@@ -477,7 +477,7 @@ function Procurement() {
     { term: "Rosters", detail: "One-way Canvas and Moodle roster sync on Growth and Enterprise plans." },
     { term: "Plans", detail: "Starter, Growth and Enterprise, priced per student per year and quoted for your cohort." },
     { term: "Billing", detail: "Annual invoice or purchase order. No card needed." },
-    { term: "Single sign-on", detail: "On our roadmap. Tell us your identity provider and we will prioritise it with you." },
+    { term: "Single sign-on", detail: "Available on request for annual contracts. Tell us your identity provider (SAML or OIDC) and we set it up with your IT team." },
   ]
   return (
     <section className="py-20 md:py-28">
@@ -506,7 +506,7 @@ function Procurement() {
 const faqs = [
   { q: "How does MedLab fit into our existing curriculum?", a: "Units are mapped to body systems, year levels and reasoning competencies. Most schools start by applying a semester plan to an existing block, such as a Year 2 cardiology block, then add single units for tutorials or revision." },
   { q: "What is RhythmLab?", a: "RhythmLab is MedLab's ECG and case engine. It generates realistic 12-lead ECGs on demand, with modelled intervals, rhythms and ST changes, and builds the patient case around them, so students never run out of practice." },
-  { q: "Who writes and reviews the cases?", a: "Every unit is written against explicit learning objectives and reviewed by practising clinicians. Enterprise customers can also author their own cases in the portal." },
+  { q: "Who writes the cases?", a: "Every unit is written against explicit learning objectives and current clinical guidelines, and faculty can see exactly what each one teaches before assigning it. Enterprise customers can also author their own cases in the portal." },
   { q: "Can we use the reports for accreditation?", a: "The competency report is designed as supporting evidence of clinical reasoning practice and performance, alongside OSCE and workplace-based assessment. It prints as a PDF and exports as CSV." },
   { q: "How do students get access?", a: "Faculty invite students to a class by email, and students see their assignments as soon as they sign in. Growth and Enterprise customers can also sync rosters from Canvas or Moodle." },
   { q: "How do we pay?", a: "By annual invoice or purchase order, priced per student per year. The pilot fee is credited toward your first annual contract." },
