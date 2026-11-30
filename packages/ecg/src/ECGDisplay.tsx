@@ -16,6 +16,12 @@ export interface ECGDisplayHandle {
   getCanvas: () => HTMLCanvasElement | null
 }
 
+const SHEET_WIDTH = 1200
+const ROW_HEIGHT = 140
+const RHYTHM_HEIGHT = 160
+const MARGIN_TOP = 15
+const SHEET_HEIGHT = ROW_HEIGHT * 3 + RHYTHM_HEIGHT + MARGIN_TOP * 2 + 20
+
 export const ECGDisplay = forwardRef<ECGDisplayHandle, ECGDisplayProps>(
 function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, maxPixelRatio = 2 }, ref) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -24,7 +30,6 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
     getCanvas: () => canvasRef.current,
   }))
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const [canvasSize, setCanvasSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 })
   const [containerWidth, setContainerWidth] = useState<number | null>(null)
 
   // Pan state
@@ -86,33 +91,24 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    if (fitToContainer && !containerWidth) return
-
     const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, maxPixelRatio) : 1
 
     /* ------------------------------
        CANVAS SIZING
     ------------------------------ */
-    const viewportWidth =
-      fitToContainer && containerWidth
-        ? containerWidth
-        : typeof window !== "undefined"
-          ? window.innerWidth - 60
-          : 0
-    const totalWidth = Math.min(1200, viewportWidth)
+    // The sheet is always drawn at the same size and scaled as a whole when shown,
+    // so it never re-flows or squishes when the window or container changes size.
+    const totalWidth = SHEET_WIDTH
     const colWidth = Math.floor(totalWidth / 4)
-    const rowHeight = 140
-    const rhythmHeight = 160
-    const marginTop = 15
+    const rowHeight = ROW_HEIGHT
+    const rhythmHeight = RHYTHM_HEIGHT
+    const marginTop = MARGIN_TOP
 
-    const totalHeight = rowHeight * 3 + rhythmHeight + marginTop * 2 + 20
+    const totalHeight = SHEET_HEIGHT
 
     canvas.width = totalWidth * dpr
     canvas.height = totalHeight * dpr
-    canvas.style.width = `${totalWidth}px`
-    canvas.style.height = `${totalHeight}px`
-    ctx.scale(dpr, dpr)
-    setCanvasSize({ width: totalWidth, height: totalHeight })
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
     /* ------------------------------
        ECG PAPER BACKGROUND
@@ -217,7 +213,14 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
       ctx.drawImage(logo, totalWidth - logoW - 12, totalHeight - logoH - 10, logoW, logoH)
       ctx.restore()
     }
-  }, [params, fitToContainer, containerWidth, maxPixelRatio])
+  }, [params, maxPixelRatio])
+
+  // Shown width: the container (or window) width, never wider than the sheet; height keeps the sheet's proportions.
+  const availableWidth = fitToContainer
+    ? containerWidth
+    : typeof window !== "undefined" ? window.innerWidth - 60 : SHEET_WIDTH
+  const shownWidth = Math.min(SHEET_WIDTH, availableWidth ?? SHEET_WIDTH)
+  const shownHeight = (shownWidth / SHEET_WIDTH) * SHEET_HEIGHT
 
   return (
     <div
@@ -232,8 +235,10 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
       <canvas
         ref={canvasRef}
         style={{
-          width: canvasSize.width ? `${canvasSize.width * zoom}px` : undefined,
-          height: canvasSize.height ? `${canvasSize.height * zoom}px` : undefined,
+          width: `${shownWidth * zoom}px`,
+          height: `${shownHeight * zoom}px`,
+          flexShrink: 0,
+          visibility: fitToContainer && containerWidth === null ? "hidden" : undefined,
           transform: zoom > 1 ? `translate(${pan.x}px, ${pan.y}px)` : undefined,
           transition: isDragging.current ? "none" : "transform 0.1s ease-out",
         }}
