@@ -94,7 +94,7 @@ export default function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                placeholder="you@getmedlab.com"
+                placeholder="you@medlabinteractive.com"
                 className="h-11 w-full rounded-[9px] px-3.5 text-sm outline-none"
                 style={{
                   backgroundColor: "rgba(255,255,255,0.06)",

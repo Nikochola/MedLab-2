@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { cookies, headers } from "next/headers"
 
 import { LEGACY_AUTH_ACCESS_COOKIE } from "@/lib/auth-cookies"
@@ -189,7 +190,8 @@ async function getSupabaseSessionFromCookies(): Promise<SessionData | null> {
   }
 }
 
-export async function getServerSession() {
+// Cached per request: the layout and the page both ask, but the work runs once.
+export const getServerSession = cache(async function getServerSession() {
   try {
     const requestHeaders = new Headers(await headers())
     const betterAuthSession = (await auth.api.getSession({ headers: requestHeaders })) as SessionData | null
@@ -207,7 +209,11 @@ export async function getServerSession() {
   }
 
   return await getLegacySessionFromCookie()
-}
+})
+
+// Profiles only need writing when something changed, not on every page view.
+const ensuredProfiles = new Map<string, number>()
+const ENSURE_TTL_MS = 10 * 60_000
 
 export async function ensureAppUser(session: Awaited<ReturnType<typeof getServerSession>>) {
   if (!session?.user?.id || !session.user.email) {
@@ -220,6 +226,12 @@ export async function ensureAppUser(session: Awaited<ReturnType<typeof getServer
   const avatarUrl = (session.user.image || null) as string | null
 
   if (!hasSupabaseServiceRole) {
+    return { id: userId, email, name, avatarUrl }
+  }
+
+  const memoKey = `${userId}|${email}|${name || ""}`
+  const ensuredAt = ensuredProfiles.get(memoKey)
+  if (ensuredAt && Date.now() - ensuredAt < ENSURE_TTL_MS) {
     return { id: userId, email, name, avatarUrl }
   }
 
@@ -241,6 +253,8 @@ export async function ensureAppUser(session: Awaited<ReturnType<typeof getServer
     throw new Error(`Failed to provision app user: ${error.message}`)
   }
 
+  if (ensuredProfiles.size > 5000) ensuredProfiles.clear()
+  ensuredProfiles.set(memoKey, Date.now())
   return { id: userId, email, name, avatarUrl }
 }
 
@@ -248,7 +262,7 @@ export function getMembershipLookupUserIds(canonicalUserId: string) {
   return [canonicalUserId]
 }
 
-export async function resolveRoleForUser(userId: string): Promise<AppRole> {
+export const resolveRoleForUser = cache(async function resolveRoleForUser(userId: string): Promise<AppRole> {
   if (!hasSupabaseServiceRole) {
     return "student"
   }
@@ -276,7 +290,7 @@ export async function resolveRoleForUser(userId: string): Promise<AppRole> {
   }
 
   return "student"
-}
+})
 
 export function redirectPathForRole(role: AppRole) {
   if (role === "institution_admin" || role === "educator") {
@@ -286,7 +300,7 @@ export function redirectPathForRole(role: AppRole) {
   return "/learn"
 }
 
-export async function needsOnboarding(userId: string) {
+export const needsOnboarding = cache(async function needsOnboarding(userId: string) {
   if (!hasSupabaseServiceRole) {
     return false
   }
@@ -304,9 +318,9 @@ export async function needsOnboarding(userId: string) {
   }
 
   return (count || 0) === 0
-}
+})
 
-export async function getSessionWithRole(): Promise<SessionWithRole | null> {
+export const getSessionWithRole = cache(async function getSessionWithRole(): Promise<SessionWithRole | null> {
   const session = await getServerSession()
 
   if (!session?.user?.id || !session.user.email) {
@@ -323,6 +337,7 @@ export async function getSessionWithRole(): Promise<SessionWithRole | null> {
   }
 
   try {
+    // Sequential on purpose: ensureAppUser may merge a legacy account that the role lookup depends on.
     await ensureAppUser(normalizedSession)
     const role = await resolveRoleForUser(normalizedSession.user.id)
 
@@ -341,4 +356,4 @@ export async function getSessionWithRole(): Promise<SessionWithRole | null> {
     session: normalizedSession,
     role: "student"
   }
-}
+})

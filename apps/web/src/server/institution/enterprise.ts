@@ -86,6 +86,24 @@ export async function listPublishedEnterpriseCases(institutionId: string) {
   return (data || []).map(mapCase)
 }
 
+/** Just the branding, for the portal layout. One query, and only on plans that have branding. */
+export async function getInstitutionBranding(context: InstitutionContext) {
+  if (!hasEnterpriseAccess(context)) return null
+  const { data, error } = await supabaseAdmin
+    .from("institution_branding")
+    .select("enabled,product_name,logo_url,favicon_url,primary_color,accent_color,hide_medlab_branding")
+    .eq("institution_id", context.institution.id)
+    .maybeSingle()
+  if (error || !data?.enabled) return null
+  return {
+    productName: (data.product_name as string | null) || null,
+    logoUrl: (data.logo_url as string | null) || null,
+    faviconUrl: (data.favicon_url as string | null) || null,
+    primaryColor: String(data.primary_color || "#0066FF"),
+    accentColor: String(data.accent_color || "#EEF3FF"),
+  }
+}
+
 export async function getEnterpriseWorkspace(context: InstitutionContext) {
   const base = {
     plan: plan(context),

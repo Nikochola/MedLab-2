@@ -1,3 +1,4 @@
+import { cache } from "react"
 import crypto from "crypto"
 
 import { ALL_TRACKS, CATALOG_BY_ID } from "@/lib/tracks/trackData"
@@ -138,7 +139,29 @@ async function accessibleCourseIds(context: InstitutionContext) {
   return (data || []).map((row) => String(row.course_id))
 }
 
-export async function listStarterCourses(context: InstitutionContext): Promise<StarterCourse[]> {
+// Cached per request: several page sections ask for the class list.
+export const listStarterCourses = cache(async function listStarterCourses(context: InstitutionContext): Promise<StarterCourse[]> {
+  const toCourse = (course: { id: unknown; name: unknown; code: unknown; term: unknown }, rows: Array<{ role: unknown; status?: unknown }>): StarterCourse => ({
+    id: String(course.id),
+    name: String(course.name),
+    code: course.code ? String(course.code) : null,
+    term: course.term ? String(course.term) : null,
+    studentCount: rows.filter((row) => row.role === "STUDENT" && (row.status === undefined || row.status === "ACTIVE")).length,
+    educatorCount: rows.filter((row) => row.role === "EDUCATOR" && (row.status === undefined || row.status === "ACTIVE")).length
+  })
+
+  // Admins see every class: one round trip, with the roster counts embedded.
+  if (isAdmin(context.membership.role)) {
+    const { data, error } = await supabaseAdmin
+      .from("courses")
+      .select("id,name,code,term,course_memberships(role,status)")
+      .eq("institution_id", context.institution.id)
+      .eq("is_archived", false)
+      .order("created_at", { ascending: true })
+    if (error) throw new Error(`Failed to load classes: ${error.message}`)
+    return (data || []).map((course) => toCourse(course, (course.course_memberships as Array<{ role: unknown; status: unknown }>) || []))
+  }
+
   const courseIds = await accessibleCourseIds(context)
   if (!courseIds.length) return []
 
@@ -159,15 +182,8 @@ export async function listStarterCourses(context: InstitutionContext): Promise<S
   if (courseError) throw new Error(`Failed to load classes: ${courseError.message}`)
   if (membershipError) throw new Error(`Failed to load class rosters: ${membershipError.message}`)
 
-  return (courses || []).map((course) => ({
-    id: String(course.id),
-    name: String(course.name),
-    code: course.code ? String(course.code) : null,
-    term: course.term ? String(course.term) : null,
-    studentCount: (memberships || []).filter((row) => row.course_id === course.id && row.role === "STUDENT").length,
-    educatorCount: (memberships || []).filter((row) => row.course_id === course.id && row.role === "EDUCATOR").length
-  }))
-}
+  return (courses || []).map((course) => toCourse(course, (memberships || []).filter((row) => row.course_id === course.id)))
+})
 
 export async function getStarterOverview(context: InstitutionContext) {
   const courses = await listStarterCourses(context)
@@ -443,7 +459,7 @@ export async function listStarterAssignments(context: InstitutionContext): Promi
     const ownedStudents = ownedStudentsByCourse.get(String(assignment.course_id))
     const assignmentTargets = (targets || []).filter((target) =>
       target.assignment_id === assignment.id &&
-      (context.membership.role !== "EDUCATOR" || ownedStudents?.has(String(target.student_user_id)))
+      (context.membership.role !== "EDUCATOR" || !ownedStudents?.size || ownedStudents.has(String(target.student_user_id)))
     )
     return {
       id: String(assignment.id),
@@ -496,8 +512,9 @@ export async function createStarterAssignment(input: {
       .eq("course_id", input.courseId)
       .eq("educator_user_id", input.context.membership.user_id)
     if (ownershipError) throw new Error(`Teacher ownership could not be resolved: ${ownershipError.message}`)
+    // An educator who follows specific students assigns to them; otherwise to the whole class they teach.
     const ownedIds = new Set((ownedStudents || []).map((row) => String(row.student_user_id)))
-    studentIds = studentIds.filter((id) => ownedIds.has(id))
+    if (ownedIds.size) studentIds = studentIds.filter((id) => ownedIds.has(id))
   }
 
   if (!studentIds.length) throw new Error("This class has no students available for this assignment")
@@ -558,7 +575,8 @@ export async function listPendingInstitutionInvites(context: InstitutionContext)
 
   if (error) throw new Error(`Failed to load pending invitations: ${error.message}`)
   const now = Date.now()
-  return (data || []).map((invite) => ({
+  // Revoked invitations are kept for the record but no longer shown as pending.
+  return (data || []).filter((invite) => invite.last_error !== "Revoked by institution administrator").map((invite) => ({
     id: String(invite.id),
     email: String(invite.email),
     role: String(invite.role),

@@ -12,12 +12,13 @@ export async function GET(request: Request, _context: TemplateRouteContext) {
 
   const csv =
     role === "educator"
-      ? "educator_email,educator_name\nexample.educator@university.edu,Dr Example\n"
-      : "student_email,student_name,educator_name,educator_email\nexample.student@university.edu,Student Example,Dr Example,example.educator@university.edu\n"
+      ? "Educator email,Educator name\nexample.educator@university.edu,Dr Example\n"
+      : "Student email,Student name,Educator name,Educator email\nexample.student@university.edu,Student Example,Dr Example,example.educator@university.edu\n"
 
-  const filename = role === "educator" ? "educators_template.csv" : "students_template.csv"
+  const filename = role === "educator" ? "medlab-educator-sheet.csv" : "medlab-student-sheet.csv"
 
-  return new NextResponse(csv, {
+  // The byte-order mark makes Excel open the file as UTF-8, so non-Latin names survive.
+  return new NextResponse(`\uFEFF${csv}`, {
     status: 200,
     headers: {
       "content-type": "text/csv; charset=utf-8",

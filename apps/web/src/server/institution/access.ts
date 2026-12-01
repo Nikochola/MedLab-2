@@ -14,13 +14,24 @@ const notificationFrom =
   process.env.INVITE_FROM_EMAIL ||
   process.env.NEXT_PUBLIC_INVITE_FROM_EMAIL ||
   process.env.NOTIFY_FROM_EMAIL ||
-  "access@getmedlab.com"
-const replyToEmail = process.env.INSTITUTION_REPLY_TO_EMAIL || "access@getmedlab.com"
+  "hello@medlabinteractive.com"
+const replyToEmail = process.env.INSTITUTION_REPLY_TO_EMAIL || "hello@medlabinteractive.com"
 const teamWebhookUrl = process.env.MEDLAB_INSTITUTION_REQUEST_WEBHOOK_URL
-const teamNotificationEmail = process.env.MEDLAB_TEAM_NOTIFICATION_EMAIL
+const teamNotificationEmail =
+  process.env.MEDLAB_TEAM_NOTIFICATION_EMAIL ||
+  (process.env.MEDLAB_TEAM_EMAILS || "").split(",").map((value) => value.trim()).filter(Boolean)[0] ||
+  ""
 const calBookingUrl = process.env.NEXT_PUBLIC_CAL_BOOKING_URL || process.env.CAL_BOOKING_URL || "https://www.cal.eu/medlab"
 
 const resend = resendApiKey ? new Resend(resendApiKey) : null
+
+// Resend reports failures in its return value rather than throwing, so check it explicitly.
+async function sendOrThrow(payload: Parameters<Resend["emails"]["send"]>[0]) {
+  if (!resend) throw new Error("Resend is not configured")
+  const { data, error } = await resend.emails.send(payload)
+  if (error) throw new Error(error.message || "Email delivery failed")
+  return data
+}
 
 const PERSONAL_EMAIL_DOMAINS = new Set([
   "gmail.com",
@@ -59,6 +70,7 @@ export type InstitutionRequestEventType =
   | "setup_link_resent"
   | "manual_reply_sent"
   | "verification_code_sent"
+  | "auto_reply_sent"
 
 export type InstitutionRequestEventChannel = "system" | "slack" | "email" | "dashboard"
 
@@ -205,7 +217,7 @@ async function sendInternalInstitutionRequestNotification(payload: {
         })
       : Promise.resolve(null),
     resend && notificationFrom && teamNotificationEmail
-      ? resend.emails.send({
+      ? sendOrThrow({
           from: notificationFrom,
           to: teamNotificationEmail,
           subject: `New institution request: ${payload.institutionName.replace(/[\r\n]+/g, " ")}`,
@@ -254,7 +266,7 @@ async function sendSetupLinkEmail(input: {
       })
     )
 
-    await resend.emails.send({
+    await sendOrThrow({
       from: notificationFrom,
       to: input.email,
       replyTo: replyToEmail,
@@ -291,7 +303,7 @@ async function sendSetupVerificationCodeEmail(input: {
       })
     )
 
-    await resend.emails.send({
+    await sendOrThrow({
       from: notificationFrom,
       to: input.email,
       replyTo: replyToEmail,
@@ -308,6 +320,28 @@ async function sendSetupVerificationCodeEmail(input: {
   }
 }
 
+async function sendInstitutionRequestReceivedEmail(input: { email: string; fullName: string; institutionName: string; wantsMeeting: boolean }) {
+  if (!resend || !notificationFrom) return { sent: false, error: "Resend is not configured" }
+  try {
+    await sendOrThrow({
+      from: notificationFrom,
+      to: input.email,
+      replyTo: replyToEmail,
+      subject: `We received your MedLab request for ${input.institutionName.replace(/[\r\n]+/g, " ")}`,
+      html: `
+        <p>Hello ${escapeHtml(input.fullName)},</p>
+        <p>Thank you for asking about MedLab for ${escapeHtml(input.institutionName)}. A member of our team will reply within one working day.</p>
+        ${input.wantsMeeting ? `<p>If you'd like to pick a time now, you can book a call here: <a href="${calBookingUrl}">${calBookingUrl}</a></p>` : ""}
+        <p>If you have anything to add, such as the course you have in mind or when your term starts, just reply to this email.</p>
+        <p>The MedLab team</p>
+      `
+    })
+    return { sent: true, error: null }
+  } catch (error) {
+    return { sent: false, error: error instanceof Error ? error.message : "Failed to send confirmation email" }
+  }
+}
+
 async function sendInstitutionRequestRejectionEmail(input: {
   email: string
   fullName: string
@@ -319,7 +353,7 @@ async function sendInstitutionRequestRejectionEmail(input: {
   }
 
   try {
-    await resend.emails.send({
+    await sendOrThrow({
       from: notificationFrom,
       to: input.email,
       replyTo: replyToEmail,
@@ -352,7 +386,7 @@ async function sendInstitutionRequestManualReplyEmail(input: {
   }
 
   try {
-    await resend.emails.send({
+    await sendOrThrow({
       from: notificationFrom,
       to: input.email,
       replyTo: replyToEmail,
@@ -489,7 +523,8 @@ export async function createInstitutionAccessRequest(input: {
     throw new Error("Please complete all required fields.")
   }
 
-  if (isPersonalEmailDomain(workEmail)) {
+  // Personal addresses are allowed only in local development, so the team can test the flow end to end.
+  if (isPersonalEmailDomain(workEmail) && process.env.NODE_ENV !== "development") {
     throw new Error("Please use your institutional work email.")
   }
 
@@ -564,6 +599,15 @@ export async function createInstitutionAccessRequest(input: {
     channel: notificationResult.webhookSent ? "slack" : "system",
     subject: `Internal notification for ${institutionName}`,
     metadata: notificationResult
+  })
+
+  const confirmation = await sendInstitutionRequestReceivedEmail({ email: workEmail, fullName, institutionName, wantsMeeting })
+  await createInstitutionRequestEvent({
+    requestId: data.id,
+    eventType: "auto_reply_sent",
+    channel: "email",
+    subject: `Confirmation to ${workEmail}`,
+    metadata: confirmation
   })
 
   return data as InstitutionRequestRow
@@ -1061,4 +1105,29 @@ export async function listSetupLinks() {
   }
 
   return data || []
+}
+
+/**
+ * Send a fresh 7-day setup link in place of an old one (expired or not yet used).
+ * The old link stops working. Links from an approved request go through the request flow,
+ * so the request's history records the resend.
+ */
+export async function reissueSetupLink(input: { linkId: string; adminEmail: string }) {
+  const { data: link, error } = await supabaseAdmin.from("institution_setup_links").select("*").eq("id", input.linkId).maybeSingle()
+  if (error || !link) throw new Error(`Setup link not found${error ? `: ${error.message}` : ""}`)
+  if (link.claimed_at) throw new Error("This link was already used, so the school's account exists. Ask them to sign in instead.")
+
+  if (link.request_id) {
+    return resendInstitutionSetupLink({ requestId: link.request_id, reviewerEmail: input.adminEmail })
+  }
+
+  await supabaseAdmin.from("institution_setup_links").update({ expires_at: new Date().toISOString() }).eq("id", link.id)
+  return createDirectSetupLink({
+    fullName: link.full_name,
+    workEmail: link.work_email,
+    institutionName: link.institution_name,
+    institutionType: link.institution_type,
+    estimatedStudents: Number(link.estimated_students || 0),
+    adminEmail: input.adminEmail,
+  })
 }

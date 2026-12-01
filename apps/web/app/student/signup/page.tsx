@@ -94,28 +94,7 @@ function StudentSignupForm() {
                     </p>
                 </div>
 
-                {/* Google */}
-                <button
-                    type="button"
-                    onClick={handleGoogleSignUp}
-                    disabled={isGoogleLoading || isLoading}
-                    className="w-full h-12 rounded-[9px] text-sm font-medium flex items-center justify-center gap-3 transition-all disabled:opacity-50 mb-4"
-                    style={{
-                        backgroundColor: "white",
-                        border: "1.5px solid #E8E6DF",
-                        color: "#0E0F12",
-                    }}
-                >
-                    {isGoogleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-                    Continue with Google
-                </button>
-
-                <div className="flex items-center gap-3 mb-4">
-                    <div className="flex-1 h-px" style={{ backgroundColor: "#E8E6DF" }} />
-                    <span className="text-xs font-medium" style={{ color: "#9B9A94" }}>or</span>
-                    <div className="flex-1 h-px" style={{ backgroundColor: "#E8E6DF" }} />
-                </div>
-
+                {/* Social sign-in is off: students sign up with email and password. */}
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-1.5">

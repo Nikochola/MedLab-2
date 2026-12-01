@@ -343,7 +343,7 @@ export async function completeInstitutionOnboarding(input: {
       })
     }
 
-    return { success: true, redirectTo: "/institution/courses" }
+    return { success: true, redirectTo: "/institution/overview" }
   }
 
   const institution = await createInstitutionForUser({
@@ -392,5 +392,5 @@ export async function completeInstitutionOnboarding(input: {
     })
   }
 
-  return { success: true, redirectTo: "/institution/courses" }
+  return { success: true, redirectTo: "/institution/overview" }
 }

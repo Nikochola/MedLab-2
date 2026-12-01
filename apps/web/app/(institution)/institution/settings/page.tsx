@@ -1,3 +1,5 @@
+import { ToastNotice } from "@/components/ui/toast-notice"
+import { SettingsTabs } from "@/components/institution/SettingsTabs"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import Link from "next/link"
@@ -24,7 +26,7 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-bold text-[#0066FF]">{(accountName || "?").replace(/^(dr|prof)\.?\s+/i, "").slice(0, 1).toUpperCase()}</div>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9B9A94]">Your account</p>
+          <p className="text-[11px] font-semibold text-[#9B9A94]">Your account</p>
           <p className="truncate text-[15px] font-semibold text-[#0E0F12]">{accountName}</p>
           <p className="truncate text-[13px] text-[#6B6A65]">{sessionWithRole.session.user.email} · {isAdmin ? "Administrator" : "Educator"} at {context.institution.name}</p>
         </div>
@@ -87,9 +89,10 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
 
   return (
     <main>
-      <header className="institution-page-header"><div><p className="institution-eyebrow">Workspace</p><h1 className="institution-title">Settings</h1></div><span className="rounded-full bg-[#eef3ff] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0047cc]">{growth.plan}</span></header>
+      <header className="institution-page-header"><div><h1 className="institution-title">Settings</h1></div><span className="rounded-full bg-[#eef3ff] px-3 py-1.5 text-[10px] font-bold text-[#0047cc]">{growth.plan}</span></header>
+      <SettingsTabs isAdmin={isAdmin} />
       {account}
-      {searchParams?.saved ? <div className="mb-6 flex items-center gap-2 rounded-[11px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm text-[#166534]"><ShieldCheck className="h-4 w-4" /> Settings saved.</div> : null}
+      {searchParams?.saved ? <ToastNotice message="Settings saved." param="saved" /> : null}
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
       <form action={updateSettingsAction} className="institution-panel p-5">
         <div className="flex items-center gap-3 border-b border-[#e8e6df] pb-4"><div className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-[#eef3ff] text-[#0066ff]"><Building2 className="h-5 w-5" /></div><div><h2 className="text-base font-semibold text-[#0e0f12]">Institution profile</h2><p className="mt-0.5 text-xs text-[#8a8881]">Shown to administrators, educators, and students.</p></div></div>
@@ -135,7 +138,7 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
           Save changes
         </button>
       </form>
-      <aside className="space-y-5">{isAdmin ? <article className="institution-panel p-5"><ShieldCheck className="h-5 w-5 text-[#0066ff]" /><h2 className="mt-4 text-base font-semibold text-[#0e0f12]">Your data</h2><p className="mt-2 text-xs leading-5 text-[#77746d]">Download everything your institution holds in MedLab: classes, people, assignments and every attempt, as one file. To delete your institution&apos;s data, email privacy@getmedlab.com.</p><a href="/api/institution/export" className="institution-button-secondary mt-4 h-9 px-3 text-xs">Export all data</a></article> : null}<article className="institution-panel p-5"><Globe2 className="h-5 w-5 text-[#0066ff]" /><p className="mt-4 institution-eyebrow">Portal address</p><h2 className="mt-2 break-all text-base font-semibold text-[#0e0f12]">{growth.portalHost}</h2><p className="mt-2 text-xs leading-5 text-[#77746d]">{growth.hasGrowth ? growth.subdomainEnabled ? "Your custom MedLab portal is active." : "DNS provisioning is in progress." : "Available with Growth and Enterprise."}</p>{growth.hasGrowth && growth.subdomainEnabled ? <a href={`https://${growth.portalHost}`} target="_blank" rel="noreferrer" className="institution-button-secondary mt-4">Open portal <ExternalLink className="h-4 w-4" /></a> : <Link href="/institution/integrations" className="institution-button-secondary mt-4">View plan features</Link>}</article><article className="institution-panel p-5"><p className="institution-eyebrow">Access policy</p><p className="mt-3 text-sm font-semibold text-[#353431]">Invite only</p><p className="mt-1 text-xs leading-5 text-[#77746d]">Students and educators must be invited by an administrator. Public self-enrollment is disabled.</p></article></aside>
+      <aside className="space-y-5">{isAdmin ? <article className="institution-panel p-5"><ShieldCheck className="h-5 w-5 text-[#0066ff]" /><h2 className="mt-4 text-base font-semibold text-[#0e0f12]">Your data</h2><p className="mt-2 text-xs leading-5 text-[#77746d]">Download everything your institution holds in MedLab: classes, people, assignments and every attempt, as one file. To delete your institution&apos;s data, email hello@medlabinteractive.com.</p><a href="/api/institution/export" className="institution-button-secondary mt-4 h-9 px-3 text-xs">Export all data</a></article> : null}<article className="institution-panel p-5"><Globe2 className="h-5 w-5 text-[#0066ff]" /><p className="mt-4 institution-eyebrow">Portal address</p><h2 className="mt-2 break-all text-base font-semibold text-[#0e0f12]">{growth.portalHost}</h2><p className="mt-2 text-xs leading-5 text-[#77746d]">{growth.hasGrowth ? growth.subdomainEnabled ? "Your custom MedLab portal is active." : "DNS provisioning is in progress." : "Available with Growth and Enterprise."}</p>{growth.hasGrowth && growth.subdomainEnabled ? <a href={`https://${growth.portalHost}`} target="_blank" rel="noreferrer" className="institution-button-secondary mt-4">Open portal <ExternalLink className="h-4 w-4" /></a> : <Link href="/institution/integrations" className="institution-button-secondary mt-4">View plan features</Link>}</article><article className="institution-panel p-5"><p className="institution-eyebrow">Access policy</p><p className="mt-3 text-sm font-semibold text-[#353431]">Invite only</p><p className="mt-1 text-xs leading-5 text-[#77746d]">Students and educators must be invited by an administrator. Public self-enrollment is disabled.</p></article></aside>
       </section>
     </main>
   )

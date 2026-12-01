@@ -1,4 +1,6 @@
 import Link from "next/link"
+
+import { ClassTabs } from "@/components/institution/ClassTabs"
 import { notFound, redirect } from "next/navigation"
 import type { ReactNode } from "react"
 import { ArrowLeft } from "lucide-react"
@@ -38,20 +40,15 @@ export default async function CourseLayout({ children, params }: CourseLayoutPro
     redirect("/institution/courses")
   }
 
+  const meta = [ensuredCourse.term, ensuredCourse.code && ensuredCourse.code !== "DEFAULT" ? ensuredCourse.code : null].filter(Boolean).join(", ")
+
   return (
-    <main className="space-y-4">
-      <div className="institution-panel p-5">
-        <Link href="/institution/courses" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#77746d]"><ArrowLeft className="h-3.5 w-3.5" /> All classes</Link>
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="institution-eyebrow">Class workspace</p><h1 className="mt-1 text-2xl font-semibold tracking-[-0.03em] text-[#0e0f12]">{ensuredCourse.name}</h1><p className="mt-1 text-xs text-[#8a8881]">{ensuredCourse.code || "No class code"}</p></div>
-          <div className="flex flex-wrap gap-2">
-            <Link href={`/institution/courses/${ensuredCourse.id}/students`} className="institution-button-secondary h-9 px-3 text-xs">Roster & CSV</Link>
-            <Link href={`/institution/assignments?courseId=${ensuredCourse.id}`} className="institution-button-secondary h-9 px-3 text-xs">Assignments</Link>
-            <Link href={`/institution/analytics?courseId=${ensuredCourse.id}`} className="institution-button-secondary h-9 px-3 text-xs">Analytics</Link>
-          </div>
-        </div>
-      </div>
-      {children}
+    <main>
+      <Link href="/institution/courses" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77746d] hover:text-[#0E0F12]"><ArrowLeft className="h-4 w-4" /> Classes</Link>
+      <h1 className="institution-title mt-3">{ensuredCourse.name}</h1>
+      {meta ? <p className="mt-1 text-sm text-[#8a8881]">{meta}</p> : null}
+      <ClassTabs courseId={ensuredCourse.id} />
+      <div className="pt-6">{children}</div>
     </main>
   )
 }

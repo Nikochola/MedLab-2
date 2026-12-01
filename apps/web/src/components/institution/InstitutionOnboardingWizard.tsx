@@ -7,12 +7,10 @@ import {
   BriefcaseBusiness,
   Building2,
   CheckCircle2,
-  CreditCard,
   Globe2,
   ImagePlus,
   LockKeyhole,
   Mail,
-  Phone,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -20,6 +18,9 @@ import {
   UserRoundPlus
 } from "lucide-react"
 import { toast } from "sonner"
+import type { CountryCode } from "libphonenumber-js"
+
+import { CountrySelect, PhoneInput, Select, countryByName, guessCountry } from "@/components/ui/picker"
 
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
@@ -41,23 +42,6 @@ type StudentAccessPolicy = "INVITE_ONLY" | "SSO"
 type TeamInviteRole = "EDUCATOR" | "INSTITUTION_ADMIN"
 type WizardStep = 1 | 2 | 3 | 4 | 5 | 6
 
-const planCopy: Record<BillingPlan, { price: string; minimum: string; summary: string }> = {
-  STARTER: {
-    price: "$30 per student / year",
-    minimum: "Minimum 50 students",
-    summary: "Full case library, educator dashboard, class progress, CSV exports, and email support."
-  },
-  GROWTH: {
-    price: "$50 per student / year",
-    minimum: "Minimum 200 students",
-    summary: "Everything in Starter plus custom subdomain, Moodle and Canvas integration, and managed reviews."
-  },
-  ENTERPRISE: {
-    price: "Custom annual contract",
-    minimum: "500+ students",
-    summary: "Everything in Growth plus white-label branding, case authoring, API access, and priority SLA support."
-  }
-}
 
 function slugifyWorkspace(value: string) {
   return value
@@ -81,7 +65,7 @@ function dicebearUrl(name: string) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <Label style={{ color: "#6B6A65", fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+      <Label style={{ color: "#4A4A48", fontSize: 13, fontWeight: 500 }}>
         {label}
       </Label>
       {children}
@@ -97,9 +81,6 @@ function StepHeader({ step, icon: Icon, title, color }: { step: number; icon: ty
         <Icon className="h-5 w-5" style={{ color }} />
       </div>
       <div>
-        <p className="text-[10px] font-bold uppercase" style={{ letterSpacing: "0.18em", color: "#9B9A94" }}>
-          Step {step}
-        </p>
         <h2 className="text-xl font-bold" style={{ color: "#0E0F12" }}>{title}</h2>
       </div>
     </div>
@@ -124,7 +105,7 @@ export function InstitutionOnboardingWizard(input: {
   const [isPending, startTransition] = useTransition()
   const [currentStep, setCurrentStep] = useState<WizardStep>(input.setupLink ? 1 : 2)
   const [accountReady, setAccountReady] = useState(!input.setupLink)
-  const stepOrder = useMemo(() => (input.setupLink ? [1, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 6]) as WizardStep[], [input.setupLink])
+  const stepOrder = useMemo(() => (input.setupLink ? [1, 2, 6] : [2, 6]) as WizardStep[], [input.setupLink])
 
   const [accountName, setAccountName] = useState(input.setupLink?.fullName || input.initialAdminName)
   const [accountPassword, setAccountPassword] = useState("")
@@ -134,8 +115,23 @@ export function InstitutionOnboardingWizard(input: {
   const [isActivatingAccount, setIsActivatingAccount] = useState(false)
 
   const [institutionName, setInstitutionName] = useState(input.setupLink?.institutionName || "")
-  const [institutionType, setInstitutionType] = useState<InstitutionType>(input.setupLink?.institutionType || "Medical School")
+  const [institutionType, setInstitutionType] = useState<InstitutionType>(() => {
+    const known: InstitutionType[] = ["University", "Medical School", "Hospital", "Residency Program", "Other"]
+    const given = input.setupLink?.institutionType as InstitutionType | undefined
+    return given && known.includes(given) ? given : "Medical School"
+  })
   const [countryRegion, setCountryRegion] = useState("")
+  const [countryCode, setCountryCode] = useState<CountryCode | null>(null)
+  // Pre-select the country from the browser language; the admin can change it.
+  useEffect(() => {
+    const guess = guessCountry()
+    if (guess && !countryRegion) {
+      setCountryCode(guess)
+      setCountryRegion(new Intl.DisplayNames(["en"], { type: "region" }).of(guess) || "")
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const [isLaunching, setIsLaunching] = useState(false)
   const [estimatedStudents, setEstimatedStudents] = useState(
     input.setupLink?.estimatedStudents ? String(input.setupLink.estimatedStudents) : ""
   )
@@ -289,7 +285,8 @@ export function InstitutionOnboardingWizard(input: {
   }
 
   function goNext() {
-    const validationError = validateStep(currentStep)
+    // Step 2 holds the institution, the admin's profile and the workspace on one screen.
+    const validationError = currentStep === 2 ? validateStep(2) || validateStep(3) || validateStep(5) : validateStep(currentStep)
     if (validationError) { toast.error(validationError); return }
     const currentIndex = stepOrder.indexOf(currentStep)
     const nextStep = stepOrder[currentIndex + 1]
@@ -318,6 +315,7 @@ export function InstitutionOnboardingWizard(input: {
   function submit(skipInvites = false) {
     const validationError = validateStep(6)
     if (validationError) { toast.error(validationError); return }
+    setIsLaunching(true)
     startTransition(async () => {
       try {
         const result = await completeInstitutionOnboarding({
@@ -331,10 +329,10 @@ export function InstitutionOnboardingWizard(input: {
           accessRequestId: input.setupLink?.requestId || null,
           pendingTeamInvites: skipInvites ? [] : teamInvites.filter((invite) => invite.name.trim() && invite.email.trim()).map((invite) => ({ name: invite.name.trim(), email: invite.email.trim().toLowerCase(), role: invite.role }))
         })
-        toast.success("Workspace configured. Redirecting to the administrator portal.")
         router.push(result.redirectTo)
         router.refresh()
       } catch (error) {
+        setIsLaunching(false)
         toast.error(error instanceof Error ? error.message : "Failed to finish onboarding.")
       }
     })
@@ -343,16 +341,15 @@ export function InstitutionOnboardingWizard(input: {
   const currentStepIndex = stepOrder.indexOf(currentStep) + 1
 
   const stepDefs = [
-    { step: 1, label: "Account Creation", icon: ShieldCheck, hidden: !input.setupLink },
-    { step: 2, label: "Institution Setup", icon: Building2 },
-    { step: 3, label: "Admin Profile", icon: BriefcaseBusiness },
-    { step: 4, label: "Contract Plan", icon: CreditCard },
-    { step: 5, label: "Workspace Config", icon: Sparkles },
-    { step: 6, label: "Invite Team", icon: Users },
+    { step: 1, label: "Your account", icon: ShieldCheck, hidden: !input.setupLink },
+    { step: 2, label: "Your institution", icon: Building2 },
+    { step: 6, label: "Invite your team", icon: Users },
   ]
 
   const inputCls = "h-11 w-full rounded-[9px] px-3.5 text-sm outline-none"
   const inputStyle = { border: "1.5px solid #E8E6DF", backgroundColor: "#F4F6FA", color: "#0E0F12" }
+
+  if (isLaunching) return <LaunchScreen institutionName={institutionName} />
 
   return (
     <div className="min-h-screen px-4 py-10 md:px-8" style={{ backgroundColor: "#F4F6FA" }}>
@@ -379,7 +376,7 @@ export function InstitutionOnboardingWizard(input: {
                   }
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase" style={{ letterSpacing: "0.12em", color: accountReady ? "#0066FF" : "#9B9A94" }}>
+                  <p className="text-xs font-semibold" style={{ color: accountReady ? "#0066FF" : "#9B9A94" }}>
                     {accountReady ? "Account ready" : "Pending"}
                   </p>
                   <p className="truncate text-sm font-bold" style={{ color: "#0E0F12" }}>
@@ -394,7 +391,7 @@ export function InstitutionOnboardingWizard(input: {
 
             {/* Step progress */}
             <div className="rounded-[12px] p-4" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-              <p className="mb-3 text-[10px] font-bold uppercase" style={{ letterSpacing: "0.16em", color: "#9B9A94" }}>
+              <p className="mb-3 text-[10px] font-bold" style={{ color: "#9B9A94" }}>
                 Step {currentStepIndex} of {stepOrder.length}
               </p>
               <div className="space-y-1.5">
@@ -440,14 +437,14 @@ export function InstitutionOnboardingWizard(input: {
             {/* Step 1: Account Creation */}
             {currentStep === 1 && input.setupLink ? (
               <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={1} icon={ShieldCheck} title="Account Creation" color="#0066FF" />
+                <StepHeader step={1} icon={ShieldCheck} title="Your account" color="#0066FF" />
 
                 <div className="mt-6 grid gap-4 md:grid-cols-2">
-                  <Field label="Full Name">
+                  <Field label="Full name">
                     <input className={inputCls} style={inputStyle} value={accountName} onChange={(e) => setAccountName(e.target.value)} placeholder="Dr. Jordan Smith"
                       onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                   </Field>
-                  <Field label="Work Email">
+                  <Field label="Work email">
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "#9B9A94" }} />
                       <input className={inputCls} style={{ ...inputStyle, paddingLeft: 40, backgroundColor: "#F4F6FA", opacity: 0.7 }} disabled value={input.setupLink.workEmail} />
@@ -457,7 +454,7 @@ export function InstitutionOnboardingWizard(input: {
                     <input type="password" className={inputCls} style={inputStyle} value={accountPassword} onChange={(e) => setAccountPassword(e.target.value)} placeholder="At least 8 characters"
                       onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                   </Field>
-                  <Field label="Verification Code">
+                  <Field label="Verification code">
                     <input className={inputCls} style={inputStyle} value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} placeholder="6-digit code"
                       onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                   </Field>
@@ -502,33 +499,28 @@ export function InstitutionOnboardingWizard(input: {
             {/* Step 2: Institution Setup */}
             {currentStep === 2 ? (
               <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={2} icon={Building2} title="Institution Setup" color="#0066FF" />
+                <StepHeader step={2} icon={Building2} title="Your institution" color="#0066FF" />
 
                 <div className="mt-6 grid gap-4 md:grid-cols-2">
-                  <Field label="Institution Name">
+                  <Field label="Institution name">
                     <input className={inputCls} style={inputStyle} value={institutionName} onChange={(e) => setInstitutionName(e.target.value)} placeholder="Harvard Medical School"
                       onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                   </Field>
-                  <Field label="Institution Type">
-                    <select
+                  <Field label="Institution type">
+                    <Select<InstitutionType>
+                      ariaLabel="Institution type"
                       value={institutionType}
-                      onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
-                      className="h-11 w-full rounded-[9px] px-3.5 text-sm outline-none"
-                      style={inputStyle}
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")}
-                    >
-                      <option>University</option>
-                      <option>Medical School</option>
-                      <option>Hospital</option>
-                      <option>Residency Program</option>
-                      <option>Other</option>
-                    </select>
+                      onChange={setInstitutionType}
+                      options={(["University", "Medical School", "Hospital", "Residency Program", "Other"] as InstitutionType[]).map((value) => ({ value, label: value }))}
+                    />
                   </Field>
-                  <Field label="Country / Region">
-                    <input className={inputCls} style={inputStyle} value={countryRegion} onChange={(e) => setCountryRegion(e.target.value)} placeholder="United States"
-                      onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
+                  <Field label="Country / region">
+                    <CountrySelect
+                      value={countryCode || countryByName(countryRegion)?.code || null}
+                      onChange={(country) => { setCountryCode(country.code); setCountryRegion(country.name) }}
+                    />
                   </Field>
-                  <Field label="Estimated Students">
+                  <Field label="Estimated students">
                     <input className={inputCls} style={inputStyle} value={estimatedStudents} onChange={(e) => setEstimatedStudents(e.target.value.replace(/[^\d]/g, ""))} placeholder="250"
                       onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                   </Field>
@@ -536,12 +528,12 @@ export function InstitutionOnboardingWizard(input: {
 
                 <div className="mt-5 flex flex-col gap-3 rounded-[9px] p-4 sm:flex-row sm:items-center sm:justify-between" style={{ backgroundColor: "#F4F6FA", border: "1.5px dashed #E8E6DF" }}>
                   <div>
-                    <p className="text-sm font-semibold" style={{ color: "#0E0F12" }}>Institution Logo</p>
+                    <p className="text-sm font-semibold" style={{ color: "#0E0F12" }}>Institution logo</p>
                     <p className="mt-0.5 text-xs" style={{ color: "#9B9A94" }}>Optional. PNG or JPG, max 2 MB.</p>
                   </div>
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-[9px] px-4 py-2 text-sm font-semibold" style={{ backgroundColor: "white", color: "#0E0F12", border: "1.5px solid #E8E6DF" }}>
                     <ImagePlus className="h-4 w-4" />
-                    {logoPreviewName || "Upload Logo"}
+                    {logoPreviewName || "Upload logo"}
                     <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleLogoUpload} />
                   </label>
                 </div>
@@ -549,9 +541,9 @@ export function InstitutionOnboardingWizard(input: {
             ) : null}
 
             {/* Step 3: Admin Profile */}
-            {currentStep === 3 ? (
+            {currentStep === 2 ? (
               <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={3} icon={BriefcaseBusiness} title="Admin Profile" color="#6366F1" />
+                <StepHeader step={3} icon={BriefcaseBusiness} title="Your profile" color="#6366F1" />
 
                 <div className="mt-6 flex gap-5">
                   {/* DiceBear avatar preview */}
@@ -566,21 +558,17 @@ export function InstitutionOnboardingWizard(input: {
                   </div>
 
                   <div className="flex-1 grid gap-4 md:grid-cols-2">
-                    <Field label="Administrator Name">
+                    <Field label="Administrator name">
                       <input className={inputCls} style={inputStyle} value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Dr. Jordan Smith"
                         onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                     </Field>
-                    <Field label="Job Title / Role">
+                    <Field label="Job title">
                       <input className={inputCls} style={inputStyle} value={jobTitle} onChange={(e) => setJobTitle(e.target.value)} placeholder="Program Director"
                         onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
                     </Field>
                     <div className="md:col-span-2">
-                      <Field label="Phone (Optional)">
-                        <div className="relative">
-                          <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "#9B9A94" }} />
-                          <input className={inputCls} style={{ ...inputStyle, paddingLeft: 40 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 202 555 0144"
-                            onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")} />
-                        </div>
+                      <Field label="Phone (optional)">
+                        <PhoneInput value={phone} onChange={setPhone} defaultCountry={countryCode} />
                       </Field>
                     </div>
                   </div>
@@ -588,48 +576,13 @@ export function InstitutionOnboardingWizard(input: {
               </div>
             ) : null}
 
-            {/* Step 4: Contract plan */}
-            {currentStep === 4 ? (
-              <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={4} icon={CreditCard} title="Contract Plan" color="#F59E0B" />
-
-                <div className="mt-6 rounded-[10px] border border-[#CFE2D2] bg-[#F3FAF4] px-4 py-3 text-xs leading-5 text-[#4F7658]">
-                  Institutional access is billed annually under your signed agreement. No payment details are collected in this setup flow.
-                </div>
-
-                <div className="mt-4 grid gap-3 md:grid-cols-3">
-                  {(["STARTER", "GROWTH", "ENTERPRISE"] as BillingPlan[]).map((plan) => (
-                    <button
-                      key={plan}
-                      type="button"
-                      onClick={() => { setBillingPlan(plan); if (plan !== "ENTERPRISE" && studentAccessPolicy === "SSO") setStudentAccessPolicy("INVITE_ONLY"); setBillingCodeState(null) }}
-                      className="rounded-[12px] p-5 text-left transition-all"
-                      style={{
-                        backgroundColor: billingPlan === plan ? "#EEF3FF" : "#F4F6FA",
-                        border: billingPlan === plan ? "1.5px solid #C7D9FF" : "1.5px solid #E8E6DF",
-                      }}
-                    >
-                      <p className="text-sm font-bold" style={{ color: "#0E0F12" }}>
-                        {plan === "STARTER" ? "Starter" : plan === "GROWTH" ? "Growth" : "Enterprise"}
-                      </p>
-                      <p className="mt-1 text-sm font-bold" style={{ color: "#0066FF" }}>
-                        {planCopy[plan].price}
-                      </p>
-                      <p className="mt-1 text-[11px] font-semibold" style={{ color: "#9B9A94" }}>{planCopy[plan].minimum}</p>
-                      <p className="mt-2 text-xs leading-5" style={{ color: "#6B6A65" }}>{planCopy[plan].summary}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
             {/* Step 5: Workspace Config */}
-            {currentStep === 5 ? (
+            {currentStep === 2 ? (
               <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={5} icon={Sparkles} title="Workspace Configuration" color="#6366F1" />
+                <StepHeader step={5} icon={Sparkles} title="Workspace" color="#6366F1" />
 
                 <div className="mt-6 space-y-5">
-                  <Field label="Workspace Identifier">
+                  <Field label="Workspace identifier">
                     <div className="relative">
                       <Globe2 className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "#9B9A94" }} />
                       <input
@@ -647,8 +600,8 @@ export function InstitutionOnboardingWizard(input: {
                   </Field>
 
                   <div className="grid gap-3 md:grid-cols-2">
-                    <div className="rounded-[10px] border border-[#C7D9FF] bg-[#EEF3FF] p-4"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#4D8AFF]">Included library</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">ECG + Chest X-Ray</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">The full student case library is enabled for every institutional plan.</p></div>
-                    <div className="rounded-[10px] border border-[#E8E6DF] bg-[#F4F6FA] p-4"><p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#9B9A94]">Student access</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">Administrator invitations</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">Students receive controlled access after being assigned to a class.</p></div>
+                    <div className="rounded-[10px] border border-[#C7D9FF] bg-[#EEF3FF] p-4"><p className="text-[11px] font-bold text-[#4D8AFF]">Included library</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">ECG + Chest X-Ray</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">The full student case library is enabled for every institutional plan.</p></div>
+                    <div className="rounded-[10px] border border-[#E8E6DF] bg-[#F4F6FA] p-4"><p className="text-[11px] font-bold text-[#9B9A94]">Student access</p><p className="mt-2 text-sm font-bold text-[#0E0F12]">Administrator invitations</p><p className="mt-1 text-xs leading-5 text-[#6B6A65]">Students receive controlled access after being assigned to a class.</p></div>
                   </div>
                 </div>
               </div>
@@ -657,7 +610,7 @@ export function InstitutionOnboardingWizard(input: {
             {/* Step 6: Invite Team */}
             {currentStep === 6 ? (
               <div className="rounded-[12px] p-7" style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF" }}>
-                <StepHeader step={6} icon={UserRoundPlus} title="Invite Team" color="#16A34A" />
+                <StepHeader step={6} icon={UserRoundPlus} title="Invite your team" color="#16A34A" />
                 <p className="mt-3 text-sm" style={{ color: "#6B6A65" }}>
                   Invite educators and co-admins now, or skip and do it later from the portal.
                 </p>
@@ -677,13 +630,13 @@ export function InstitutionOnboardingWizard(input: {
                         </div>
                       </Field>
                       <Field label="Role">
-                        <select value={invite.role} onChange={(e) => updateInvite(index, { role: e.target.value as TeamInviteRole })}
-                          className="h-11 w-full rounded-[9px] px-3.5 text-sm outline-none"
-                          style={{ ...inputStyle, backgroundColor: "white" }}
-                          onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")} onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")}>
-                          <option value="EDUCATOR">Educator</option>
-                          <option value="INSTITUTION_ADMIN">Co-Admin</option>
-                        </select>
+                        <Select<TeamInviteRole>
+                          ariaLabel="Role"
+                          value={invite.role}
+                          onChange={(role) => updateInvite(index, { role })}
+                          triggerClassName="bg-white"
+                          options={[{ value: "EDUCATOR", label: "Educator" }, { value: "INSTITUTION_ADMIN", label: "Co-admin" }]}
+                        />
                       </Field>
                       <div className="flex items-end pb-0.5">
                         <button type="button" onClick={() => setTeamInvites((c) => c.filter((_, i) => i !== index))} disabled={teamInvites.length === 1}
@@ -707,7 +660,7 @@ export function InstitutionOnboardingWizard(input: {
             {/* Navigation */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs" style={{ color: "#9B9A94" }}>
-                {currentStep === 6 ? "Final step — you can skip invites and launch now." : "Complete one step at a time."}
+                {currentStep === 6 ? "Last step. You can skip this and invite people later from the portal." : currentStep === 2 ? "Your plan is set by your MedLab agreement, so there's nothing to pay here." : null}
               </p>
               <div className="flex gap-2">
                 {currentStep > stepOrder[0] && (
@@ -728,12 +681,12 @@ export function InstitutionOnboardingWizard(input: {
                     <button type="button" onClick={() => submit(true)} disabled={isPending}
                       className="flex h-10 items-center rounded-[9px] px-5 text-sm font-semibold transition-transform active:translate-y-[3px] active:shadow-none disabled:opacity-50"
                       style={{ backgroundColor: "#F4F6FA", color: "#0E0F12", border: "1.5px solid #E8E6DF", boxShadow: "0 3px 0 #E8E6DF" }}>
-                      Skip Invites
+                      Skip for now
                     </button>
                     <button type="button" onClick={() => submit(false)} disabled={isPending}
                       className="flex h-10 items-center gap-2 rounded-[9px] px-5 text-sm font-semibold text-white transition-transform active:translate-y-[3px] active:shadow-none disabled:opacity-50"
                       style={{ backgroundColor: "#0066FF", border: "1.5px solid #0047CC", boxShadow: "0 3px 0 #0047CC" }}>
-                      {isPending ? "Launching..." : "Launch Portal"} <ArrowRight className="h-4 w-4" />
+                      {isPending ? "Opening your portal..." : "Open your portal"} <ArrowRight className="h-4 w-4" />
                     </button>
                   </>
                 )}
@@ -743,6 +696,27 @@ export function InstitutionOnboardingWizard(input: {
           </section>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Shown while the workspace is created and the portal loads.
+function LaunchScreen({ institutionName }: { institutionName: string }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center" role="status" aria-live="polite">
+      <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 22 }} />
+      <p className="mt-10 text-lg font-semibold tracking-tight text-[#0E0F12]">
+        Setting up {institutionName.trim() ? institutionName.trim() : "your workspace"}
+      </p>
+      <p className="mt-1.5 text-sm text-[#6B6A65]">Creating your portal and classes. This takes a few seconds.</p>
+      <div className="mt-8 h-1 w-48 overflow-hidden rounded-full bg-[#EEF3FF]">
+        <div className="launch-bar h-full w-1/3 rounded-full bg-[#0066FF]" />
+      </div>
+      <style>{`
+        .launch-bar { animation: launch-slide 1.2s cubic-bezier(.45,0,.25,1) infinite; }
+        @keyframes launch-slide { 0% { transform: translateX(-100%) } 100% { transform: translateX(300%) } }
+        @media (prefers-reduced-motion: reduce) { .launch-bar { animation: none; width: 100% } }
+      `}</style>
     </div>
   )
 }

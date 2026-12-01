@@ -1,3 +1,4 @@
+import { DatePicker, FormSelect } from "@/components/ui/form-controls"
 import Link from "next/link"
 import { Download, Target, TrendingUp, UsersRound } from "lucide-react"
 
@@ -55,10 +56,10 @@ export default async function CompetencyReportPage({ searchParams = {} }: { sear
 
       <form method="get" className="institution-panel mb-6 grid gap-3 p-4 sm:grid-cols-4 print:hidden">
         <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#65635d]">Class</span>
-          <select name="courseId" defaultValue={searchParams.courseId || ""} className="institution-input h-10"><option value="">All classes</option>{report.courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}</select>
+          <FormSelect name="courseId" ariaLabel="Class" defaultValue={searchParams.courseId || ""} className="min-w-[200px]" options={[{ value: "", label: "All classes" }, ...report.courses.map((course) => ({ value: course.id, label: course.name }))]} />
         </label>
-        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#65635d]">From</span><input type="date" name="from" defaultValue={report.from || ""} className="institution-input h-10" /></label>
-        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#65635d]">To</span><input type="date" name="to" defaultValue={report.to || ""} className="institution-input h-10" /></label>
+        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#65635d]">From</span><DatePicker name="from" defaultValue={report.from || ""} placeholder="From" ariaLabel="From" /></label>
+        <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#65635d]">To</span><DatePicker name="to" defaultValue={report.to || ""} placeholder="To" ariaLabel="To" /></label>
         <div className="flex items-end"><button className="institution-button-primary h-10 w-full">Update report</button></div>
       </form>
 

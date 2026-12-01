@@ -1,4 +1,4 @@
-const DEFAULT_INSTITUTION_DOMAIN = "getmedlab.com"
+const DEFAULT_INSTITUTION_DOMAIN = "medlabinteractive.com"
 const LEGACY_INSTITUTION_DOMAIN = "medlabinteractive.com"
 
 export function getInstitutionPortalDomain() {

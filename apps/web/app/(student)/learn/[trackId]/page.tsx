@@ -1,7 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
+import { Lock } from "lucide-react"
 import { Play, ClipboardList } from "lucide-react"
 import { getTrackById } from "@/lib/tracks/trackData"
 import type { TrackUnit } from "@/lib/tracks/trackData"
@@ -21,7 +23,33 @@ function tileTheme(unit: TrackUnit) {
   }
 }
 
-function UnitTile({ unit, trackId }: { unit: TrackUnit; trackId: string }) {
+// Units outside the student's course, when their class has free practice turned off.
+function useLockedUnits() {
+  const [allowed, setAllowed] = useState<Set<string> | null>(null)
+  useEffect(() => {
+    fetch("/api/student/practice-scope", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { restricted: boolean; unitIds: string[] } | null) => { if (data?.restricted) setAllowed(new Set(data.unitIds)) })
+      .catch(() => {})
+  }, [])
+  return (unitId: string) => Boolean(allowed && !allowed.has(unitId))
+}
+
+function UnitTile({ unit, trackId, locked = false }: { unit: TrackUnit; trackId: string; locked?: boolean }) {
+  if (locked) {
+    return (
+      <div className="relative flex flex-col justify-between rounded-[16px] border-[1.5px] border-[#E8E6DF] bg-[#FAFAF9] p-5 text-[#A8A6A0]" style={{ minHeight: 160 }} title="Not part of your course">
+        <div className="flex items-start justify-between">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#F1F2F5]"><Lock className="h-4 w-4" /></div>
+          <span className="text-xs font-bold tabular-nums">{String(unit.number).padStart(2, "0")}</span>
+        </div>
+        <div className="mt-4">
+          <p className="text-[11px] font-medium">Not in your course</p>
+          <p className="mt-0.5 text-sm font-bold leading-snug">{unit.title}</p>
+        </div>
+      </div>
+    )
+  }
   const t = tileTheme(unit)
   const isCase = unit.type === "case"
   const href = `/learn/${trackId}/${unit.id}`
@@ -86,6 +114,7 @@ function SectionDivider({ label }: { label: string }) {
 }
 
 export default function TrackPage() {
+  const isLocked = useLockedUnits()
   const params = useParams()
   const trackId = params?.trackId as string
   const track = getTrackById(trackId)
@@ -113,7 +142,7 @@ export default function TrackPage() {
         <div className="space-y-3">
           <SectionDivider label="Beginner" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {beginner.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} />)}
+            {beginner.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} locked={isLocked(u.id)} />)}
           </div>
         </div>
       )}
@@ -123,7 +152,7 @@ export default function TrackPage() {
         <div className="space-y-3">
           <SectionDivider label="Intermediate" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {intermediate.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} />)}
+            {intermediate.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} locked={isLocked(u.id)} />)}
           </div>
         </div>
       )}
@@ -133,7 +162,7 @@ export default function TrackPage() {
         <div className="space-y-3">
           <SectionDivider label="Advanced" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {advanced.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} />)}
+            {advanced.map(u => <UnitTile key={u.id} unit={u} trackId={track.id} locked={isLocked(u.id)} />)}
           </div>
         </div>
       )}

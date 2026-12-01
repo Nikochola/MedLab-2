@@ -65,7 +65,7 @@ export function InstitutionNav(input: {
       <div className="institution-brand-block">
         <Link href="/institution/overview" className="inline-flex min-h-[22px] items-center gap-2" aria-label={`${input.brandName || "MedLab"} institution overview`}>
           {input.brandLogoUrl ? <img src={input.brandLogoUrl} alt={input.brandName || input.institutionName} className="h-7 max-w-[170px] object-contain object-left" /> : input.brandName ? <span className="text-lg font-semibold tracking-[-.03em] text-[#0e0f12]">{input.brandName}</span> : <Image src="/images/logo_black.svg" alt="MedLab" width={110} height={22} priority className="h-[19px] w-auto" />}
-          {input.hideMedlabBranding || (!input.brandLogoUrl && !input.brandName) ? null : <span className="text-[9px] font-bold uppercase tracking-[.12em] text-[#8a8881]">with MedLab</span>}
+          {input.hideMedlabBranding || (!input.brandLogoUrl && !input.brandName) ? null : <span className="text-[9px] font-bold text-[#8a8881]">with MedLab</span>}
         </Link>
         <div className="mt-7 flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0E0F12] text-white">
@@ -73,7 +73,7 @@ export function InstitutionNav(input: {
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[#0E0F12]">{input.institutionName}</p>
-            <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8A8881]">
+            <p className="mt-0.5 text-[11px] font-semibold text-[#8A8881]">
               {input.role === "INSTITUTION_ADMIN" ? "Administrator" : "Educator"}
             </p>
           </div>

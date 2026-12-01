@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { FormSelect, NumberField } from "@/components/ui/form-controls"
 import { Copy, Check, ArrowRight, Mail, AlertTriangle } from "lucide-react"
 
 const institutionTypes = [
@@ -143,29 +144,11 @@ export function CreateSetupLinkForm() {
           </Field>
 
           <Field label="Institution Type">
-            <select
-              name="institutionType"
-              required
-              style={{ ...inputStyle, paddingRight: 12, cursor: "pointer" }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")}
-            >
-              {institutionTypes.map((type) => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
+            <FormSelect name="institutionType" required ariaLabel="Institution type" defaultValue={institutionTypes[0]} options={institutionTypes.map((type) => ({ value: type, label: type }))} />
           </Field>
 
           <Field label="Estimated Students">
-            <input
-              name="estimatedStudents"
-              type="number"
-              min="0"
-              defaultValue="50"
-              style={inputStyle}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0066FF")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E6DF")}
-            />
+            <NumberField name="estimatedStudents" defaultValue="50" className="h-11 w-full rounded-[9px] border-[1.5px] border-[#E8E6DF] bg-[#F4F6FA] px-3.5 text-sm text-[#0E0F12] outline-none focus:border-[#0066FF]" />
           </Field>
         </div>
 

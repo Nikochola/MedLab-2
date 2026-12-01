@@ -6,44 +6,57 @@
 import type { CSSProperties, ReactNode } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+
+import { GettingStartedPopup } from "@/components/institution/GettingStartedPopup"
 import {
   Books,
   ChalkboardTeacher,
   ChartBar,
-  ClipboardText,
   FileText,
   Gear,
   GraduationCap,
   House,
-  PlugsConnected,
   Question,
-  ShieldCheck,
-  Users,
   type Icon,
 } from "@phosphor-icons/react"
 
-import { ShellNavItem } from "@/components/shell/ShellNavItem"
 
 type Role = "INSTITUTION_ADMIN" | "EDUCATOR"
-type NavEntry = { label: string; href: string; icon: Icon; adminOnly?: boolean }
+type NavEntry = { label: string; href: string; icon: Icon; adminOnly?: boolean; matchPaths?: string[] }
 
 const TEACHING: NavEntry[] = [
   { label: "Overview", href: "/institution/overview", icon: House },
-  { label: "Classes", href: "/institution/courses", icon: GraduationCap },
+  { label: "Classes", href: "/institution/courses", icon: GraduationCap, matchPaths: ["/institution/courses", "/institution/students"] },
   { label: "Educators", href: "/institution/educators", icon: ChalkboardTeacher, adminOnly: true },
-  { label: "Students", href: "/institution/students", icon: Users },
   { label: "Case library", href: "/institution/library", icon: Books },
-  { label: "Assignments", href: "/institution/assignments", icon: ClipboardText },
   { label: "Analytics", href: "/institution/analytics", icon: ChartBar },
   { label: "Reports", href: "/institution/reports", icon: FileText },
 ]
 
 const WORKSPACE: NavEntry[] = [
-  { label: "Integrations", href: "/institution/integrations", icon: PlugsConnected, adminOnly: true },
-  { label: "Enterprise", href: "/institution/enterprise", icon: ShieldCheck, adminOnly: true },
-  { label: "Settings", href: "/institution/settings", icon: Gear },
+  // Integrations and Enterprise live as tabs inside Settings, so the sidebar fits without scrolling.
+  { label: "Settings", href: "/institution/settings", icon: Gear, matchPaths: ["/institution/settings", "/institution/integrations", "/institution/enterprise"] },
   { label: "Support", href: "/institution/support", icon: Question },
 ]
+
+// Same sizes as the student sidebar (ShellNavItem). Hover is pure CSS, so it responds instantly.
+function NavItem({ item, pathname }: { item: NavEntry; pathname: string }) {
+  const active = (item.matchPaths || [item.href]).some((path) => pathname === path || pathname.startsWith(`${path}/`))
+  const NavIcon = item.icon
+  return (
+    <Link
+      href={item.href}
+      prefetch
+      aria-current={active ? "page" : undefined}
+      className={`flex items-center gap-3 rounded-[9px] border-[1.5px] px-4 py-3 text-[15px] font-medium transition-colors ${
+        active ? "border-[#C7D9FF] bg-[#EEF3FF] text-[#0066FF]" : "border-transparent text-[#6B6A65] hover:bg-[#F5F5F3] hover:text-[#0E0F12]"
+      }`}
+    >
+      <NavIcon size={20} weight={active ? "fill" : "regular"} className={active ? "text-[#0066FF]" : "text-[#9B9A94]"} />
+      {item.label}
+    </Link>
+  )
+}
 
 function visible(items: NavEntry[], role: Role) {
   return items.filter((item) => !item.adminOnly || role === "INSTITUTION_ADMIN")
@@ -78,13 +91,14 @@ export function InstitutionShell(props: InstitutionShellProps) {
       <div className="flex h-full">
         {/* Sidebar (desktop) — same as the student sidebar */}
         <aside className="institution-rail hidden h-full flex-shrink-0 flex-col lg:flex" style={{ width: 240, backgroundColor: "white", borderRight: "1px solid #E8E6DF" }}>
-          <div className="flex items-center px-6" style={{ height: 72 }}>
+          <div className="flex shrink-0 items-center px-6" style={{ height: 72 }}>
             <Link href="/institution/overview">{logo}</Link>
           </div>
-          <nav className="flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-4" aria-label="Institution portal">
-            {teaching.map((item) => <ShellNavItem key={item.href} href={item.href} label={item.label} icon={item.icon} />)}
-            <p className="px-4 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#9B9A94]">Workspace</p>
-            {workspace.map((item) => <ShellNavItem key={item.href} href={item.href} label={item.label} icon={item.icon} />)}
+          <nav className="flex flex-1 flex-col gap-1 overflow-hidden px-3 py-4" aria-label="Institution portal">
+            {teaching.map((item) => <NavItem key={item.href} item={item} pathname={pathname} />)}
+            <div className="mx-4 my-2 h-px shrink-0 bg-[#EFEDE7]" />
+            {workspace.map((item) => <NavItem key={item.href} item={item} pathname={pathname} />)}
+            <p className="mt-auto truncate px-3.5 pt-4 text-[12px] text-[#9B9A94]" title={props.institutionName}>{props.institutionName}</p>
           </nav>
         </aside>
 
@@ -112,6 +126,7 @@ export function InstitutionShell(props: InstitutionShellProps) {
           <main className="institution-main relative flex-1 overflow-y-auto overflow-x-hidden">
             <div className="mx-auto w-full max-w-[1180px] px-4 py-8 sm:px-8 lg:py-12">{props.children}</div>
           </main>
+          {props.role === "INSTITUTION_ADMIN" ? <GettingStartedPopup /> : null}
         </div>
       </div>
     </div>

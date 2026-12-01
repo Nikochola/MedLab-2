@@ -136,7 +136,8 @@ export default function LoginForm({
         }
     }
 
-    const showGoogleOAuth = !onSubdomain;
+    // Social sign-in is off: everyone is invited by email and signs in with email and password.
+    const showGoogleOAuth = false && !onSubdomain;
 
     return (
         <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: institutionBranding?.accentColor || "#F8F7F2" }}>

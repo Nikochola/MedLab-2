@@ -5,8 +5,8 @@ import { buildInstitutionUrl } from "@/lib/runtimeUrls"
 import InviteEmail from "@/emails/InviteEmail"
 
 const resendApiKey = process.env.RESEND_API_KEY
-const inviteFrom = process.env.INVITE_FROM_EMAIL || process.env.NEXT_PUBLIC_INVITE_FROM_EMAIL || "access@getmedlab.com"
-const replyToEmail = process.env.INSTITUTION_REPLY_TO_EMAIL || "access@getmedlab.com"
+const inviteFrom = process.env.INVITE_FROM_EMAIL || process.env.NEXT_PUBLIC_INVITE_FROM_EMAIL || "hello@medlabinteractive.com"
+const replyToEmail = process.env.INSTITUTION_REPLY_TO_EMAIL || "hello@medlabinteractive.com"
 
 const resend = resendApiKey ? new Resend(resendApiKey) : null
 

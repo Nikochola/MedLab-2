@@ -1,3 +1,4 @@
+import { Checkbox, DatePicker, FormSelect, NumberField } from "@/components/ui/form-controls"
 import Link from "next/link"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -258,17 +259,17 @@ export default async function InstitutionDetailPage({
         <input type="hidden" name="institution_id" value={institution.id} />
         <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B9A94]">Growth operations</p><h2 className="mt-2 text-lg font-bold text-[#0E0F12]">Plan, portal, and customer success</h2></div>
         <div className="mt-5 grid gap-4 md:grid-cols-2">
-          <label className="text-xs font-semibold text-[#6B6A65]">Plan<select name="billing_plan" defaultValue={institution.billing_plan || "STARTER"} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] bg-white px-3 py-2.5 text-sm text-[#0E0F12]"><option value="STARTER">Starter</option><option value="GROWTH">Growth</option><option value="ENTERPRISE">Enterprise</option></select></label>
-          <label className="text-xs font-semibold text-[#6B6A65]">Access status<select name="billing_status" defaultValue={institution.billing_status || "draft"} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] bg-white px-3 py-2.5 text-sm text-[#0E0F12]"><option value="active">Active: members get Pro (paid or free contract)</option><option value="pending">Pending</option><option value="draft">Draft</option><option value="inactive">Inactive (access paused)</option></select></label>
-          <label className="flex items-center gap-3 self-end rounded-[9px] border border-[#D8D5CC] px-3.5 py-2.5 text-sm font-semibold text-[#353431]"><input type="checkbox" name="subdomain_enabled" defaultChecked={Boolean(institution.subdomain_enabled)} className="h-4 w-4" /> Enable {institution.slug}.getmedlab.com</label>
+          <div className="text-xs font-semibold text-[#6B6A65]">Plan<FormSelect name="billing_plan" ariaLabel="Plan" className="mt-1.5" defaultValue={institution.billing_plan || "STARTER"} options={[{ value: "STARTER", label: "Starter" }, { value: "GROWTH", label: "Growth" }, { value: "ENTERPRISE", label: "Enterprise" }]} /></div>
+          <div className="text-xs font-semibold text-[#6B6A65]">Access status<FormSelect name="billing_status" ariaLabel="Access status" className="mt-1.5" defaultValue={institution.billing_status || "draft"} options={[{ value: "active", label: "Active: members get Pro" }, { value: "pending", label: "Pending" }, { value: "draft", label: "Draft" }, { value: "inactive", label: "Inactive (access paused)" }]} /></div>
+          <div className="self-end pb-2.5"><Checkbox name="subdomain_enabled" defaultChecked={Boolean(institution.subdomain_enabled)} label={<span className="font-semibold">Enable {institution.slug}.medlabinteractive.com</span>} /></div>
           <label className="text-xs font-semibold text-[#6B6A65]">Account manager name<input name="account_manager_name" defaultValue={successProfile?.account_manager_name || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
           <label className="text-xs font-semibold text-[#6B6A65]">Account manager email<input name="account_manager_email" type="email" defaultValue={successProfile?.account_manager_email || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
           <label className="text-xs font-semibold text-[#6B6A65]">Manager calendar URL<input name="account_manager_calendar_url" type="url" defaultValue={successProfile?.account_manager_calendar_url || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
-          <label className="text-xs font-semibold text-[#6B6A65]">Review cadence<select name="review_cadence" defaultValue={successProfile?.review_cadence || "QUARTERLY"} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] bg-white px-3 py-2.5 text-sm"><option value="QUARTERLY">Quarterly</option><option value="BIANNUAL">Biannual</option><option value="ANNUAL">Annual</option></select></label>
-          <label className="text-xs font-semibold text-[#6B6A65]">Next review<input name="next_review_at" type="datetime-local" defaultValue={successProfile?.next_review_at ? String(successProfile.next_review_at).slice(0, 16) : ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
+          <div className="text-xs font-semibold text-[#6B6A65]">Review cadence<FormSelect name="review_cadence" ariaLabel="Review cadence" className="mt-1.5" defaultValue={successProfile?.review_cadence || "QUARTERLY"} options={[{ value: "QUARTERLY", label: "Quarterly" }, { value: "BIANNUAL", label: "Twice a year" }, { value: "ANNUAL", label: "Yearly" }]} /></div>
+          <div className="text-xs font-semibold text-[#6B6A65]">Next review<div className="mt-1.5"><DatePicker name="next_review_at" withTime ariaLabel="Next review" placeholder="Not scheduled" defaultValue={successProfile?.next_review_at ? String(successProfile.next_review_at).slice(0, 16) : ""} /></div></div>
           <label className="text-xs font-semibold text-[#6B6A65]">Review agenda<input name="review_agenda" defaultValue={successProfile?.review_agenda || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" placeholder="Adoption, outcomes, next cohort" /></label>
-          <label className="text-xs font-semibold text-[#6B6A65]">Priority support email<input name="priority_support_email" type="email" defaultValue={successProfile?.priority_support_email || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" placeholder="priority@getmedlab.com" /></label>
-          <label className="text-xs font-semibold text-[#6B6A65]">SLA response target (minutes)<input name="sla_response_minutes" type="number" min={1} defaultValue={successProfile?.sla_response_minutes || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
+          <label className="text-xs font-semibold text-[#6B6A65]">Priority support email<input name="priority_support_email" type="email" defaultValue={successProfile?.priority_support_email || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" placeholder="hello@medlabinteractive.com" /></label>
+          <label className="text-xs font-semibold text-[#6B6A65]">SLA response target (minutes)<NumberField name="sla_response_minutes" min={1} defaultValue={successProfile?.sla_response_minutes || ""} className="mt-1.5 w-full rounded-[9px] border border-[#D8D5CC] px-3 py-2.5 text-sm" /></label>
         </div>
         <button className="mt-5 rounded-[9px] bg-[#0066FF] px-4 py-2.5 text-sm font-semibold text-white">Save plan operations</button>
       </form>
@@ -395,10 +396,7 @@ export default async function InstitutionDetailPage({
           <p className="text-xs leading-5" style={{ color: "#6B6A65" }}>
             Removes its courses, assignments, attempts, invites, integrations and memberships. This cannot be undone, so export first.
           </p>
-          <label className="flex items-start gap-2 text-xs" style={{ color: "#252521" }}>
-            <input type="checkbox" name="delete_accounts" defaultChecked className="mt-0.5" />
-            Also delete people&apos;s accounts, except anyone in another institution or with their own paid plan
-          </label>
+          <Checkbox name="delete_accounts" defaultChecked label={<span className="text-xs">Also delete people&apos;s accounts, except anyone in another institution or with their own paid plan</span>} />
           <label className="block text-xs" style={{ color: "#252521" }}>
             Type <strong>{institution.name}</strong> to confirm
             <input name="confirm_name" required autoComplete="off" className="mt-1 block h-9 w-full rounded-[8px] px-3 text-sm" style={{ border: "1.5px solid #E8E6DF" }} />

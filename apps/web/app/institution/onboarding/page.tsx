@@ -12,7 +12,7 @@ export default async function InstitutionOnboardingPage() {
   }
 
   if (!(await needsOnboarding(session.user.id))) {
-    redirect("/institution/courses")
+    redirect("/institution/overview")
   }
 
   const domainMatch = await detectInstitutionByEmailDomain(session.user.email)

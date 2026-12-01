@@ -2,21 +2,22 @@ import { redirect } from "next/navigation"
 import type { CSSProperties, ReactNode } from "react"
 
 import { InstitutionShell } from "@/components/institution/InstitutionShell"
-import { getCurrentInstitutionForUser, getEnterpriseWorkspace } from "@/server/institution"
-import { getSessionWithRole, needsOnboarding } from "@/server/auth/session"
+import { getCurrentInstitutionForUser } from "@/server/institution"
+import { getInstitutionBranding } from "@/server/institution/enterprise"
+import { getServerSession, getSessionWithRole } from "@/server/auth/session"
 
 export default async function InstitutionLayout({ children }: { children: ReactNode }) {
-  const sessionWithRole = await getSessionWithRole()
+  // The session cookie gives the user id straight away, so the institution lookup
+  // runs alongside the profile and role checks instead of after them.
+  const session = await getServerSession()
+  const [sessionWithRole, context] = await Promise.all([
+    getSessionWithRole(),
+    session?.user?.id ? getCurrentInstitutionForUser(session.user.id) : Promise.resolve(null),
+  ])
 
   if (!sessionWithRole) {
     redirect("/institution/login?next=/institution/overview")
   }
-
-  if (await needsOnboarding(sessionWithRole.session.user.id)) {
-    redirect("/institution/onboarding")
-  }
-
-  const context = await getCurrentInstitutionForUser(sessionWithRole.session.user.id)
 
   if (!context) {
     redirect(sessionWithRole.role === "student" ? "/learn" : "/institution/onboarding")
@@ -31,8 +32,7 @@ export default async function InstitutionLayout({ children }: { children: ReactN
 
   const userName = sessionWithRole.session.user.name || sessionWithRole.session.user.email?.split("@")[0] || "MedLab member"
   const userEmail = sessionWithRole.session.user.email || ""
-  const enterprise = await getEnterpriseWorkspace(context)
-  const branding = enterprise.branding?.enabled ? enterprise.branding : null
+  const branding = await getInstitutionBranding(context)
   const shellStyle = branding ? { "--institution-primary": branding.primaryColor, "--institution-accent": branding.accentColor } as CSSProperties : undefined
 
   return (

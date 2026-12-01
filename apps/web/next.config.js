@@ -32,6 +32,13 @@ loadEnvFile(path.resolve(__dirname, "../../.env"))
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lets a production build run in a separate folder while the dev server is running.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  experimental: {
+    // Keep pages you've just visited in the browser for 30 seconds, so going back to them is instant.
+    // Saving anything still refreshes the affected pages straight away (revalidatePath).
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   transpilePackages: ["@medlab/curriculum", "@medlab/ecg"],
   eslint: {
     ignoreDuringBuilds: true

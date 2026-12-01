@@ -43,10 +43,39 @@ function buildToken() {
   return crypto.randomUUID().replace(/-/g, "") + crypto.randomBytes(16).toString("hex")
 }
 
+// Header names people actually type in Excel or Google Sheets, mapped to the importer's columns.
+const HEADER_ALIASES: Record<string, string> = {
+  email: "student_email",
+  email_address: "student_email",
+  student_email_address: "student_email",
+  e_mail: "student_email",
+  name: "student_name",
+  full_name: "student_name",
+  student: "student_name",
+  student_full_name: "student_name",
+  educator: "educator_name",
+  tutor_name: "educator_name",
+  tutor_email: "educator_email",
+}
+
+function normaliseHeader(header: string) {
+  const key = header.replace(/^\uFEFF/, "").trim().toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "")
+  return HEADER_ALIASES[key] || key
+}
+
+/**
+ * Parse an uploaded sheet. Handles Excel's byte-order mark, and comma, semicolon or tab separators
+ * (European Excel saves CSV with semicolons). Header names are matched loosely ("Student email" works).
+ */
 export function parseCsvRows(rawCsv: string) {
-  return parse(rawCsv, {
-    columns: true,
+  const text = rawCsv.replace(/^\uFEFF/, "")
+  const firstLine = text.split(/\r?\n/, 1)[0] || ""
+  const delimiter = [",", ";", "\t"].reduce((best, d) => (firstLine.split(d).length > firstLine.split(best).length ? d : best), ",")
+  return parse(text, {
+    columns: (headers: string[]) => headers.map(normaliseHeader),
+    delimiter,
     skip_empty_lines: true,
+    relax_column_count: true,
     trim: true
   }) as Record<string, string>[]
 }

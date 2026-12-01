@@ -9,7 +9,7 @@ export default async function InstitutionReportsPage() {
 
   return (
     <main>
-      <header className="institution-page-header"><div><p className="institution-eyebrow">Exports</p><h1 className="institution-title">Reports</h1></div></header>
+      <header className="institution-page-header"><div><h1 className="institution-title">Reports</h1></div></header>
       <Link href="/institution/reports/competency" className="institution-panel mb-5 flex flex-col gap-4 p-5 transition hover:border-[#b9cdf7] sm:flex-row sm:items-center">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] bg-[#0e0f12] text-white"><Target className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1"><h2 className="text-lg font-semibold text-[#0e0f12]">Clinical reasoning competency report</h2><p className="mt-1 text-sm leading-6 text-[#6b6a65]">Cohort and per-student performance across five reasoning competencies, with score change over the period. Print it as a PDF for curriculum review or as an end-of-pilot outcomes report.</p></div>
