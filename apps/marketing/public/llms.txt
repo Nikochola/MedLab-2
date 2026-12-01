@@ -1,0 +1,29 @@
+# MedLab
+
+> MedLab is clinical reasoning training and assessment software for medical schools. It is a B2B education technology (SaaS) company: customers are universities, medical faculties and teaching hospitals, who license MedLab for their students. Individual students can also subscribe, but institutions are the primary market.
+
+## What MedLab does
+
+- Students practise ECG and chest X-ray interpretation on clinician-reviewed cases, each mapped to learning objectives, year level and clinical reasoning competencies.
+- An AI tutor questions students step by step (rate, rhythm, axis, intervals, diagnosis for ECGs; projection, pattern, location, impression for chest films) instead of handing out answers.
+- RhythmLab generates unlimited 12-lead ECGs for practice.
+- Faculty use the institution portal to create courses, assign cases, apply ready-made semester plans and follow each student's progress.
+- Competency and outcomes reports show cohort and per-student performance across five competencies, with CSV and PDF export, for curriculum review and accreditation.
+
+## Who buys it
+
+Deans of medical education, course and clerkship directors, clinical skills leads and curriculum committees at medical schools.
+
+## How it is sold
+
+- Paid semester pilot for one course, credited toward the first annual contract.
+- Annual institutional licence, priced per student per year, paid by invoice or purchase order.
+
+## Links
+
+- [Home, for medical schools](https://medlabinteractive.com/)
+- [Curriculum and case catalogue](https://medlabinteractive.com/curriculum)
+- [Security and data protection](https://medlabinteractive.com/security)
+- [About MedLab](https://medlabinteractive.com/about)
+- [For students](https://medlabinteractive.com/students)
+- Contact: hello@medlabinteractive.com

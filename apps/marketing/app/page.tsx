@@ -11,12 +11,12 @@ import { ProductShot, type Shot } from "@/components/portal/PortalReplica"
 import { XrayFilm } from "@/components/radiology/XrayFilm"
 import { RadiologyViewer } from "@/components/radiology/RadiologyViewer"
 import { RequestAccessDialog } from "./components/RequestAccessDialog"
-import { DEMO_BOOKING_URL } from "./lib/runtimeUrls"
+import { DEMO_BOOKING_URL, tryDemoUrl } from "./lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: { absolute: "MedLab | The clinical reasoning platform for medical schools" },
   description:
-    "Clinical reasoning practice for your whole cohort: objective-driven cases, unlimited ECGs from RhythmLab, real chest radiographs, and a faculty portal that turns every attempt into evidence.",
+    "MedLab is clinical reasoning software for medical schools. Students practise on clinician-reviewed ECG and chest X-ray cases with an AI tutor; faculty assign work, apply semester plans and report cohort competency for curriculum review and accreditation.",
   alternates: { canonical: "/" },
 }
 
@@ -69,6 +69,9 @@ function Hero() {
         <div className="mt-9">
           <Actions openFromQuery />
         </div>
+        <p className="m-0 mt-5 text-[15px] text-[#6B6A65]">
+          Or <Link href={tryDemoUrl()} className="font-semibold text-[#0066FF] hover:underline">try an ECG or chest X-ray now</Link>, no account needed.
+        </p>
       </div>
       <HeroCards />
     </section>
@@ -485,7 +488,7 @@ function Procurement() {
         <div>
           <h2 className="m-0 max-w-[14ch] text-[clamp(30px,3.6vw,46px)] font-bold leading-[1.05] tracking-[-0.04em] text-[#0E0F12]">Straight answers for IT and procurement.</h2>
           <p className="m-0 mt-5 max-w-[40ch] text-[16px] leading-[1.6] text-[#4A4A48]">
-            Have a security questionnaire? <a href="mailto:support@getmedlab.com?subject=MedLab%20security%20questionnaire" className="font-semibold text-[#0066FF] hover:underline">Send it to us</a> and we will return it completed.
+            Have a security questionnaire? <a href="mailto:hello@medlabinteractive.com?subject=MedLab%20security%20questionnaire" className="font-semibold text-[#0066FF] hover:underline">Send it to us</a> and we will return it completed.
           </p>
         </div>
         <dl className="m-0 border-t-[1.5px] border-[#E8E6DF]">

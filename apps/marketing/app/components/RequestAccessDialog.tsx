@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
 
+// Local testing only: lets the team walk through the flow with personal addresses. Never true in production.
+const allowPersonalEmail = process.env.NODE_ENV === "development"
+
 const PERSONAL_DOMAINS = new Set([
   "gmail.com",
   "googlemail.com",
@@ -80,7 +83,7 @@ export function RequestAccessDialog(input: {
 
   const personalEmailWarning = useMemo(() => {
     if (!workEmail || !workEmail.includes("@")) return null
-    return isPersonalEmail(workEmail) ? "Please use your institutional email address." : null
+    return isPersonalEmail(workEmail) && !allowPersonalEmail ? "Please use your institutional email address." : null
   }, [workEmail])
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -99,7 +102,7 @@ export function RequestAccessDialog(input: {
       wantsMeeting: true,
     }
 
-    if (isPersonalEmail(payload.workEmail)) {
+    if (isPersonalEmail(payload.workEmail) && !allowPersonalEmail) {
       setError("Please use your institutional email address.")
       return
     }
@@ -113,13 +116,13 @@ export function RequestAccessDialog(input: {
       })
       const json = await response.json().catch(() => ({}))
       if (!response.ok) {
-        setError(json.error || "Your request could not be sent. Please try again or email support@getmedlab.com.")
+        setError(json.error || "Your request could not be sent. Please try again or email hello@medlabinteractive.com.")
         setStatus("idle")
         return
       }
       setStatus("submitted")
     } catch {
-      setError("Your request could not be sent. Please try again or email support@getmedlab.com.")
+      setError("Your request could not be sent. Please try again or email hello@medlabinteractive.com.")
       setStatus("idle")
     }
   }

@@ -72,7 +72,7 @@ export default function TermsPage() {
           <Section title="Subscriptions and Billing">
             <P>MedLab offers a free tier and paid Pro subscriptions, billed monthly or annually. Institutional plans are governed by a separate agreement.</P>
             <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Cancellations.</strong> You may cancel your Pro subscription at any time. Access continues until the end of the current billing period. We do not offer prorated refunds for mid-period cancellations.</P>
-            <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Refunds.</strong> We offer a 7-day refund window for first-time Pro subscribers who have not consumed more than 10 cases. Refund requests must be submitted to support@getmedlab.com within 7 days of the charge.</P>
+            <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Refunds.</strong> We offer a 7-day refund window for first-time Pro subscribers who have not consumed more than 10 cases. Refund requests must be submitted to hello@medlabinteractive.com within 7 days of the charge.</P>
             <P><strong style={{ color: "#0E0F12", fontWeight: 600 }}>Price changes.</strong> We will give at least 30 days&apos; notice before increasing subscription prices. Changes take effect at your next renewal.</P>
           </Section>
 
@@ -106,7 +106,7 @@ export default function TermsPage() {
           </Section>
 
           <Section title="Contact">
-            <P>For questions about these Terms, email <a href="mailto:legal@getmedlab.com" style={{ color: "#0066FF", textDecoration: "none" }}>legal@getmedlab.com</a>.</P>
+            <P>For questions about these Terms, email <a href="mailto:hello@medlabinteractive.com" style={{ color: "#0066FF", textDecoration: "none" }}>hello@medlabinteractive.com</a>.</P>
           </Section>
 
         </div>

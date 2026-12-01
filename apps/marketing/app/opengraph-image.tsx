@@ -1,100 +1,41 @@
 import { ImageResponse } from "next/og"
 
 export const runtime = "edge"
-export const alt = "MedLab clinical reasoning platform preview"
-export const size = {
-  width: 1200,
-  height: 630,
-}
+export const alt = "MedLab: clinical reasoning software for medical schools"
+export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
-export default function Image() {
+async function font(weight: number) {
+  const css = await fetch(`https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@${weight}`, {
+    headers: { "User-Agent": "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1" },
+  }).then((r) => r.text())
+  const url = css.match(/src: url\((.+?)\) format\('(opentype|truetype)'\)/)?.[1]
+  if (!url) throw new Error("font")
+  return fetch(url).then((r) => r.arrayBuffer())
+}
+
+// public/logo.svg, inlined so the edge function needs no file access.
+const LOGO = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTEwIiBoZWlnaHQ9IjIyIiB2aWV3Qm94PSIwIDAgMTEwIDIyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8cGF0aCBkPSJNMTkuMDU0OSAyMS41Njg4VjUuOTM4MzRMMTIuODU1IDE5LjEzNDJIMTAuODk5NEw0LjEzMDEzIDUuOTA3NTdWMjEuNTY4OEgwVjAuMDMwNzY4Mkg0Ljc1NTkxTDExLjg3NzIgMTMuNDYxM0wxOC40NjA0IDAuMDMwNzY4MkgyMy4xODUxVjIxLjU2ODhIMTkuMDU0OVoiIGZpbGw9IiMwMDZBRkYiLz4KPHBhdGggZD0iTTM5Ljk0MDUgMTUuMjkySDI3Ljg5NDNDMjguMDE5NCAxNi4yNTYxIDI4LjQ4ODggMTcuMDM1NiAyOS4zMDIzIDE3LjYzMDRDMzAuMTE1OCAxOC4yMjUzIDMxLjE3OTYgMTguNTIyNyAzMi40OTM4IDE4LjUyMjdDMzMuMjQ0NyAxOC41MjI3IDM0LjAxNjUgMTguMzk5NiAzNC44MDkxIDE4LjE1MzVDMzUuNjAxOCAxNy44ODY4IDM2LjIwNjcgMTcuNTM4MSAzNi42MjM5IDE3LjEwNzNMMzkuMDY0NCAxOS40NzY1QzM4LjI5MjYgMjAuMjc2NSAzNy4zMDE4IDIwLjg5MTkgMzYuMDkyIDIxLjMyMjZDMzQuODgyMSAyMS43MzI5IDMzLjY2MTkgMjEuOTM4IDMyLjQzMTIgMjEuOTM4QzI5LjgwMjkgMjEuOTM4IDI3LjcyNzQgMjEuMjA5OCAyNi4yMDQ3IDE5Ljc1MzRDMjQuNzAyOCAxOC4yNzY2IDIzLjk1MTkgMTYuMzA3NCAyMy45NTE5IDEzLjg0NTlDMjMuOTUxOSAxMS41MDc1IDI0LjY5MjQgOS41OTk4MSAyNi4xNzM0IDguMTIyOTFDMjcuNjc1MyA2LjY0NjAyIDI5LjY2NzMgNS45MDc1NyAzMi4xNDk2IDUuOTA3NTdDMzQuNzk4NyA1LjkwNzU3IDM2LjgzMjUgNi43MTc4MSAzOC4yNTA5IDguMzM4MjlDMzkuNjY5MyA5LjkzODI2IDQwLjIzMjUgMTIuMjU2MiAzOS45NDA1IDE1LjI5MlpNMjcuOTU2OSAxMi4xODQ0SDM2LjI3OTdDMzYuMTU0NiAxMS4yMjAzIDM1LjczNzQgMTAuNDkyMSAzNS4wMjgyIDkuOTk5OEMzNC4zMTg5IDkuNDg2OTkgMzMuNDAxMSA5LjIzMDU4IDMyLjI3NDcgOS4yMzA1OEMzMS4yMTA5IDkuMjMwNTggMzAuMjkzMSA5LjQ4Njk5IDI5LjUyMTMgOS45OTk4QzI4Ljc0OTUgMTAuNDkyMSAyOC4yMjggMTEuMjIwMyAyNy45NTY5IDEyLjE4NDRaIiBmaWxsPSIjMDA2QUZGIi8+CjxwYXRoIGQ9Ik00OS4xNzI0IDkuNTA3NUM0Ny45MjA5IDkuNTA3NSA0Ni44Nzc5IDkuOTE3NzUgNDYuMDQzNiAxMC43MzgyQzQ1LjIwOTIgMTEuNTM4MiA0NC43OTIgMTIuNjA0OSA0NC43OTIgMTMuOTM4MkM0NC43OTIgMTUuMjUxIDQ1LjIwOTIgMTYuMzI3OSA0Ni4wNDM2IDE3LjE2ODlDNDYuODk4OCAxNy45ODk0IDQ3Ljk0MTcgMTguMzk5NiA0OS4xNzI0IDE4LjM5OTZDNTAuNDI0IDE4LjM5OTYgNTEuNDc3NCAxNy45ODk0IDUyLjMzMjYgMTcuMTY4OUM1My4yMDg3IDE2LjM0ODQgNTMuNjQ2OCAxNS4yNzE1IDUzLjY0NjggMTMuOTM4MkM1My42NDY4IDEyLjY0NTkgNTMuMjA4NyAxMS41ODk1IDUyLjMzMjYgMTAuNzY5QzUxLjQ1NjUgOS45MjggNTAuNDAzMSA5LjUwNzUgNDkuMTcyNCA5LjUwNzVaTTUzLjg5NzEgMC4wMzA3NjgySDU3LjcxNDNWMjEuNTM4SDUzLjg5NzFWMTkuNDQ1OEM1Mi44MzMyIDIxLjA2NjIgNTEuMTc0OSAyMS44NzY1IDQ4LjkyMjEgMjEuODc2NUM0Ni42MDY4IDIxLjg3NjUgNDQuNjk4MSAyMS4xNjg4IDQzLjE5NjMgMTkuNzUzNEM0MS43MTUzIDE4LjMxNzYgNDAuOTc0OCAxNi4zNzkyIDQwLjk3NDggMTMuOTM4MkM0MC45NzQ4IDExLjM5NDYgNDEuNjk0NCA5LjQzNTcxIDQzLjEzMzcgOC4wNjEzOEM0NC41OTM4IDYuNjg3MDUgNDYuNDkyIDUuOTk5ODggNDguODI4MyA1Ljk5OTg4QzQ5LjcyNTIgNS45OTk4OCA1MC42ODQ3IDYuMjI1NTIgNTEuNzA2OCA2LjY3Njc5QzUyLjc0OTggNy4xMDc1NSA1My40Nzk5IDcuNjkyMTUgNTMuODk3MSA4LjQzMDZWMC4wMzA3NjgyWiIgZmlsbD0iIzAwNkFGRiIvPgo8cGF0aCBkPSJNNTkuMjA2NiAwSDYzLjMzNjhWMTcuNzg0M0g3NC42MDA4VjIxLjUzOEg1OS4yMDY2VjBaIiBmaWxsPSIjMDA2QUZGIi8+CjxwYXRoIGQ9Ik04OC4xMjUyIDguNDYxMzdMODguMjUwMyA2LjM2OTFIOTEuOTExMVYyMS41MzhIODguMTI1MlYxOS4zMjI3Qzg3LjcwOCAyMC4xNDMyIDg3LjAwOTIgMjAuNzg5MyA4Ni4wMjg4IDIxLjI2MTFDODUuMDQ4NCAyMS43MzI5IDg0LjA3ODUgMjEuOTc5IDgzLjExODkgMjEuOTk5NkM4MC43NjE4IDIyLjAyMDEgNzguODQyOCAyMS4zMzI5IDc3LjM2MTggMTkuOTM4MUM3NS45MDE2IDE4LjUyMjcgNzUuMTcxNiAxNi41MjI3IDc1LjE3MTYgMTMuOTM4MkM3NS4xNzE2IDExLjQxNTIgNzUuOTIyNSA5LjQ1NjIyIDc3LjQyNDQgOC4wNjEzOEM3OC45NDcxIDYuNjY2NTMgODAuODc2NiA1Ljk3OTM3IDgzLjIxMjggNS45OTk4OEM4NC4yNTU4IDUuOTk5ODggODUuMjI1NyA2LjIyNTUyIDg2LjEyMjcgNi42NzY3OUM4Ny4wMTk2IDcuMTI4MDYgODcuNjg3MSA3LjcyMjkyIDg4LjEyNTIgOC40NjEzN1pNODMuNTU3IDkuMzUzNjZDODIuMjQyOCA5LjM1MzY2IDgxLjE0NzcgOS43NjM5MSA4MC4yNzE2IDEwLjU4NDRDNzkuNDE2NCAxMS40MDQ5IDc4Ljk4ODggMTIuNTIyOCA3OC45ODg4IDEzLjkzODJDNzguOTg4OCAxNS4zNTM1IDc5LjQxNjQgMTYuNDgxNyA4MC4yNzE2IDE3LjMyMjdDODEuMTQ3NyAxOC4xNDMyIDgyLjI0MjggMTguNTUzNSA4My41NTcgMTguNTUzNUM4NC43MDQyIDE4LjU1MzUgODUuNjYzOCAxOC4yMzU1IDg2LjQzNTYgMTcuNTk5NkM4Ny4yMjgyIDE2Ljk2MzggODcuNzA4IDE2LjIwNDggODcuODc0OCAxNS4zMjI4Qzg4LjA2MjYgMTQuNDIwMiA4OC4wNjI2IDEzLjUxNzcgODcuODc0OCAxMi42MTUxQzg3LjcwOCAxMS43MTI2IDg3LjIyODIgMTAuOTQzNCA4Ni40MzU2IDEwLjMwNzVDODUuNjYzOCA5LjY3MTYgODQuNzA0MiA5LjM1MzY2IDgzLjU1NyA5LjM1MzY2WiIgZmlsbD0iIzAwNkFGRiIvPgo8cGF0aCBkPSJNMTAxLjgwMiA5LjUwNzVDMTAwLjU3MiA5LjUwNzUgOTkuNTE4MiA5LjkyOCA5OC42NDIxIDEwLjc2OUM5Ny43NjYgMTEuNTg5NSA5Ny4zMjggMTIuNjQ1OSA5Ny4zMjggMTMuOTM4MkM5Ny4zMjggMTUuMjcxNSA5Ny43NTU2IDE2LjM0ODQgOTguNjEwOCAxNy4xNjg5Qzk5LjQ4NjkgMTcuOTg5NCAxMDAuNTUxIDE4LjM5OTYgMTAxLjgwMiAxOC4zOTk2QzEwMy4wMzMgMTguMzk5NiAxMDQuMDY2IDE3Ljk4OTQgMTA0LjkgMTcuMTY4OUMxMDUuNzU1IDE2LjMyNzkgMTA2LjE4MyAxNS4yNTEgMTA2LjE4MyAxMy45MzgyQzEwNi4xODMgMTIuNjA0OSAxMDUuNzY2IDExLjUzODIgMTA0LjkzMSAxMC43MzgyQzEwNC4wOTcgOS45MTc3NSAxMDMuMDU0IDkuNTA3NSAxMDEuODAyIDkuNTA3NVpNOTMuMjYwNCAwLjAzMDc2ODJIOTcuMDc3N1Y4LjQzMDZDOTcuNDk0OSA3LjY5MjE1IDk4LjIxNDUgNy4xMDc1NSA5OS4yMzY2IDYuNjc2NzlDMTAwLjI4IDYuMjI1NTIgMTAxLjI1IDUuOTk5ODggMTAyLjE0NiA1Ljk5OTg4QzEwNC40ODMgNS45OTk4OCAxMDYuMzcgNi42ODcwNSAxMDcuODEgOC4wNjEzOEMxMDkuMjcgOS40MzU3MSAxMTAgMTEuMzk0NiAxMTAgMTMuOTM4MkMxMTAgMTYuMzc5MiAxMDkuMjQ5IDE4LjMxNzYgMTA3Ljc0NyAxOS43NTM0QzEwNi4yNjYgMjEuMTY4OCAxMDQuMzY4IDIxLjg3NjUgMTAyLjA1MyAyMS44NzY1Qzk5Ljc5OTggMjEuODc2NSA5OC4xNDE1IDIxLjA2NjIgOTcuMDc3NyAxOS40NDU4VjIxLjUzOEg5My4yNjA0VjAuMDMwNzY4MloiIGZpbGw9IiMwMDZBRkYiLz4KPC9zdmc+Cg=="
+
+export default async function Image() {
+  const [regular, semibold] = await Promise.all([font(400), font(600)])
+
   return new ImageResponse(
     (
-      <div
-        style={{
-          alignItems: "center",
-          background: "#FFFFFF",
-          color: "#0E0F12",
-          display: "flex",
-          height: "100%",
-          justifyContent: "center",
-          padding: 72,
-          width: "100%",
-        }}
-      >
-        <div
-          style={{
-            background: "#FFFFFF",
-            border: "2px solid #E6E8EC",
-            borderRadius: 32,
-            boxShadow: "0 28px 80px rgba(14, 15, 18, 0.14)",
-            display: "flex",
-            flexDirection: "column",
-            height: "100%",
-            justifyContent: "space-between",
-            padding: 56,
-            width: "100%",
-          }}
-        >
-          <div style={{ alignItems: "center", display: "flex", gap: 18 }}>
-            <div
-              style={{
-                alignItems: "center",
-                background: "#0066FF",
-                borderRadius: 18,
-                color: "#FFFFFF",
-                display: "flex",
-                fontSize: 34,
-                fontWeight: 800,
-                height: 64,
-                justifyContent: "center",
-                width: 64,
-              }}
-            >
-              M
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 34, fontWeight: 800 }}>MedLab</div>
-              <div style={{ color: "#6B6A65", fontSize: 20, fontWeight: 600 }}>
-                Clinical reasoning platform
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 760 }}>
-            <div style={{ color: "#0066FF", fontSize: 28, fontWeight: 800 }}>
-              Learn medicine by solving cases
-            </div>
-            <div style={{ fontSize: 68, fontWeight: 850, lineHeight: 1.04 }}>
-              Build real diagnostic confidence.
-            </div>
-            <div style={{ color: "#6B6A65", fontSize: 30, lineHeight: 1.35 }}>
-              Interactive ECGs, X-rays, and patient scenarios with AI-guided feedback.
-            </div>
-          </div>
-
-          <div style={{ display: "flex", gap: 16 }}>
-            {["ECG practice", "Radiology", "AI tutor"].map((item) => (
-              <div
-                key={item}
-                style={{
-                  background: "#EEF3FF",
-                  border: "2px solid #C7D9FF",
-                  borderRadius: 999,
-                  color: "#0055D6",
-                  fontSize: 22,
-                  fontWeight: 750,
-                  padding: "14px 22px",
-                }}
-              >
-                {item}
-              </div>
-            ))}
-          </div>
+      <div style={{ background: "#FFFFFF", color: "#0E0F12", display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", width: "100%", padding: "80px 88px", fontFamily: "Instrument Sans" }}>
+        <img src={LOGO} width={220} height={44} alt="" />
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 76, fontWeight: 600, letterSpacing: -3, lineHeight: 1.02, maxWidth: 900 }}>The clinical reasoning platform for medical schools.</div>
+          <div style={{ color: "#6B6A65", fontSize: 28, marginTop: 24 }}>medlabinteractive.com</div>
         </div>
       </div>
     ),
-    size
+    {
+      ...size,
+      fonts: [
+        { name: "Instrument Sans", data: regular, weight: 400, style: "normal" },
+        { name: "Instrument Sans", data: semibold, weight: 600, style: "normal" },
+      ],
+    }
   )
 }

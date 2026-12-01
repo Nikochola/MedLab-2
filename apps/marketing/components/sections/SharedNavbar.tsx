@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { DEMO_BOOKING_URL, buildInstitutionUrl } from "@/app/lib/runtimeUrls"
+import { DEMO_BOOKING_URL, buildInstitutionUrl, tryDemoUrl } from "@/app/lib/runtimeUrls"
 
 const navLinks = [
   { label: "RhythmLab", href: "/rhythmlab" },
@@ -44,6 +44,9 @@ export function SharedNavbar({ active }: { active?: string }) {
           >
             Student? Start free
           </Link>
+          <Link href={tryDemoUrl()} className="hidden rounded-[9px] px-3 py-2 text-[14px] font-medium text-[#6B6A65] transition-colors hover:bg-[#F4F6FA] hover:text-[#0E0F12] md:block">
+            Try it now
+          </Link>
           <Link href={buildInstitutionUrl("/institution/login")} className="hidden rounded-[9px] px-3 py-2 text-[14px] font-semibold text-[#0E0F12] transition-colors hover:bg-[#F4F6FA] md:block">
             Log in
           </Link>
@@ -83,6 +86,9 @@ export function SharedNavbar({ active }: { active?: string }) {
           <div className="mt-5 flex flex-col gap-2.5">
             <Button className="w-full" asChild>
               <Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer" onClick={() => setMobileOpen(false)}>Book a demo</Link>
+            </Button>
+            <Button variant="outline" className="w-full" asChild>
+              <Link href={tryDemoUrl()} onClick={() => setMobileOpen(false)}>Try it now, no account</Link>
             </Button>
             <Button variant="outline" className="w-full" asChild>
               <Link href={buildInstitutionUrl("/institution/login")} onClick={() => setMobileOpen(false)}>Log in</Link>

@@ -9,9 +9,63 @@ const siteUrl = new URL(
     "https://medlabinteractive.com"
 )
 
-const title = "MedLab | Clinical Reasoning Platform"
+const title = "MedLab | The clinical reasoning platform for medical schools"
 const description =
-  "Train with interactive ECGs, X-rays, and patient scenarios designed to build real diagnostic confidence."
+  "MedLab is a B2B education software platform for medical schools and universities. Faculty assign ECG and chest X-ray cases mapped to learning objectives, an AI tutor coaches each student's reasoning, and a faculty portal reports competency for curriculum review and accreditation."
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl.origin}/#organization`,
+      name: "MedLab",
+      alternateName: "MedLab Interactive",
+      url: siteUrl.origin,
+      logo: `${siteUrl.origin}/logo.svg`,
+      email: "hello@medlabinteractive.com",
+      description:
+        "MedLab builds clinical reasoning training and assessment software for medical schools. It sells annual per-student licences and paid semester pilots to universities, medical faculties and teaching hospitals.",
+      knowsAbout: [
+        "Medical education",
+        "Clinical reasoning",
+        "ECG interpretation",
+        "Chest X-ray interpretation",
+        "Competency-based medical education",
+        "Case-based learning",
+      ],
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${siteUrl.origin}/#software`,
+      name: "MedLab",
+      url: siteUrl.origin,
+      applicationCategory: "EducationalApplication",
+      applicationSubCategory: "Medical education software (EdTech, SaaS)",
+      operatingSystem: "Web browser",
+      publisher: { "@id": `${siteUrl.origin}/#organization` },
+      audience: {
+        "@type": "EducationalAudience",
+        educationalRole: "Medical schools, university medical faculties, course directors and clinical educators",
+      },
+      description:
+        "A web platform where medical students practise ECG and chest X-ray interpretation on clinician-reviewed cases with an AI tutor, while faculty assign cases, apply ready-made semester plans and track cohort competency in a faculty portal.",
+      featureList: [
+        "Clinician-reviewed ECG and chest X-ray cases mapped to learning objectives",
+        "Unlimited generated 12-lead ECGs",
+        "AI tutor that questions students step by step",
+        "Faculty portal for courses, assignments and semester plans",
+        "Competency and outcomes reports with CSV and PDF export",
+        "Institution data export and deletion",
+      ],
+      offers: {
+        "@type": "Offer",
+        category: "Annual institutional licence, priced per student per year",
+        url: `${siteUrl.origin}/#pilot`,
+      },
+    },
+  ],
+}
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
@@ -27,6 +81,20 @@ export const metadata: Metadata = {
     template: "%s | MedLab",
   },
   description,
+  keywords: [
+    "clinical reasoning platform",
+    "medical school software",
+    "medical education software",
+    "ECG interpretation training",
+    "chest X-ray teaching",
+    "competency-based medical education",
+    "medical school assessment",
+    "faculty analytics",
+    "AI tutor for medical students",
+  ],
+  category: "Education technology",
+  creator: "MedLab",
+  publisher: "MedLab",
   alternates: {
     canonical: "/",
   },
@@ -60,6 +128,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${instrumentSans.variable} scroll-smooth`}>
+      <head>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
+      </head>
       <body className="antialiased" style={{ backgroundColor: "#FFFFFF", color: "#0E0F12", fontFamily: "var(--font-instrument-sans), system-ui, sans-serif" }}>
         <Script
           defer

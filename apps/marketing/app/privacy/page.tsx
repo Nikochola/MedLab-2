@@ -92,12 +92,12 @@ export default function PrivacyPage() {
               "Object to or restrict certain processing",
               "Export your data in a portable format",
             ]} />
-            <P>To exercise any of these rights, email us at <a href="mailto:privacy@getmedlab.com" style={{ color: "#0066FF", textDecoration: "none" }}>privacy@getmedlab.com</a>. We will respond within 30 days.</P>
+            <P>To exercise any of these rights, email us at <a href="mailto:hello@medlabinteractive.com" style={{ color: "#0066FF", textDecoration: "none" }}>hello@medlabinteractive.com</a>. We will respond within 30 days.</P>
           </Section>
 
           <Section title="Security">
             <P>MedLab is built on Supabase infrastructure with encryption at rest and in transit (TLS 1.2+). Access to production data is restricted to core team members on a need-to-know basis. We conduct regular security reviews and respond to reported vulnerabilities promptly.</P>
-            <P>If you discover a security issue, please disclose it responsibly to <a href="mailto:security@getmedlab.com" style={{ color: "#0066FF", textDecoration: "none" }}>security@getmedlab.com</a>.</P>
+            <P>If you discover a security issue, please disclose it responsibly to <a href="mailto:hello@medlabinteractive.com" style={{ color: "#0066FF", textDecoration: "none" }}>hello@medlabinteractive.com</a>.</P>
           </Section>
 
           <Section title="Children">
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="Contact">
-            <P>For privacy questions or to exercise your rights, email <a href="mailto:privacy@getmedlab.com" style={{ color: "#0066FF", textDecoration: "none" }}>privacy@getmedlab.com</a>. We aim to respond within 30 days.</P>
+            <P>For privacy questions or to exercise your rights, email <a href="mailto:hello@medlabinteractive.com" style={{ color: "#0066FF", textDecoration: "none" }}>hello@medlabinteractive.com</a>. We aim to respond within 30 days.</P>
           </Section>
 
         </div>

@@ -21,7 +21,7 @@ const columns = [
   {
     title: "Contact",
     links: [
-      { label: "support@getmedlab.com", href: "mailto:support@getmedlab.com" },
+      { label: "hello@medlabinteractive.com", href: "mailto:hello@medlabinteractive.com" },
       { label: "Security", href: "/security" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },

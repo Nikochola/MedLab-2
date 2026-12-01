@@ -32,3 +32,9 @@ export function buildStudentAppUrl(pathname: string) {
 
 // Single demo-booking link used across the site.
 export const DEMO_BOOKING_URL = process.env.NEXT_PUBLIC_CAL_BOOKING_URL || "https://cal.com/medlab"
+
+/** The public, no-account demo in the web app: ECG and chest X-ray, case or simulation. */
+export const TRY_DEMO_PATH = "/demo"
+export function tryDemoUrl() {
+  return buildStudentAppUrl(TRY_DEMO_PATH)
+}

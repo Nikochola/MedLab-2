@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 }
 
 const wrap = "mx-auto w-full max-w-[1200px] px-5 md:px-10"
-const CONTACT = "support@getmedlab.com"
+const CONTACT = "hello@medlabinteractive.com"
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
