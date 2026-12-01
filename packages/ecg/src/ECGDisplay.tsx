@@ -99,8 +99,7 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
     // The sheet is always drawn at the same size and scaled as a whole when shown,
     // so it never re-flows or squishes when the window or container changes size.
     const totalWidth = SHEET_WIDTH
-    const colWidth = Math.floor(totalWidth / 4)
-    const rowHeight = ROW_HEIGHT
+        const rowHeight = ROW_HEIGHT
     const rhythmHeight = RHYTHM_HEIGHT
     const marginTop = MARGIN_TOP
 
@@ -157,27 +156,60 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
     // One 10-second recording; each column shows the next 2.5 s window of it, like a real 12-lead printout.
     const fullParams = { ...params, duration: 10 }
 
+    // Every row is one continuous trace across the sheet, positioned by real time (2.5 s per column),
+    // exactly like a printed 12-lead: no blank space between leads, and a short vertical
+    // separator where the next lead starts.
+    const pxPerSecond = totalWidth / 10
     GRID.forEach((row, rowIndex) => {
-      row.forEach((lead, colIndex) => {
-        const waveform = generateECGWaveform(lead, fullParams).filter((point) => point.x >= colIndex * 2.5 && point.x < (colIndex + 1) * 2.5)
-        const x0 = colIndex * colWidth
-        const y0 = marginTop + rowIndex * rowHeight
+      const y0 = marginTop + rowIndex * rowHeight
+      const midY = y0 + rowHeight / 2
+      const scaleY = rowHeight * 0.33
+      let last: { x: number; y: number } | null = null
 
-        // Leave a small gap at each lead change (like a printed 12-lead) so one column's
-        // last beat does not visually run into the next lead's first partial beat.
-        const gap = colIndex === 0 ? 0 : 10
-        drawLeadStrip(ctx, waveform, x0 + gap, y0, colWidth - gap, rowHeight, lead)
+      row.forEach((lead, colIndex) => {
+        const start = colIndex * 2.5
+        const end = start + 2.5
+        // Include the sample on the boundary so this segment reaches the next one.
+        const waveform = generateECGWaveform(lead, fullParams).filter((point) => point.x >= start && point.x <= end)
+        if (!waveform.length) return
+
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(0, y0, totalWidth, rowHeight)
+        ctx.clip()
+        ctx.strokeStyle = "#111"
+        ctx.lineWidth = 1.2
+        ctx.lineJoin = "round"
+        ctx.beginPath()
+        waveform.forEach((point, i) => {
+          const x = Math.min(point.x, 10) * pxPerSecond
+          const y = midY - point.y * scaleY
+          // Join the previous lead's last point to this lead's first: the lead-change step.
+          if (i === 0) {
+            if (last) {
+              ctx.moveTo(last.x, last.y)
+              ctx.lineTo(x, y)
+            } else ctx.moveTo(x, y)
+          } else ctx.lineTo(x, y)
+        })
+        ctx.stroke()
+
         if (colIndex > 0) {
-          const midY = y0 + rowHeight / 2
-          ctx.save()
-          ctx.strokeStyle = "#111"
-          ctx.lineWidth = 1.2
+          const xs = start * pxPerSecond
+          ctx.lineWidth = 1.4
           ctx.beginPath()
-          ctx.moveTo(x0 + 3, midY - 8)
-          ctx.lineTo(x0 + 3, midY + 8)
+          ctx.moveTo(xs, midY - 10)
+          ctx.lineTo(xs, midY + 10)
           ctx.stroke()
-          ctx.restore()
         }
+        ctx.restore()
+
+        const tail = waveform[waveform.length - 1]
+        last = { x: Math.min(tail.x, 10) * pxPerSecond, y: midY - tail.y * scaleY }
+
+        ctx.fillStyle = "#111"
+        ctx.font = "bold 16px monospace"
+        ctx.fillText(lead, start * pxPerSecond + 10, y0 + 18)
       })
     })
 
