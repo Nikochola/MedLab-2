@@ -157,8 +157,8 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
     const fullParams = { ...params, duration: 10 }
 
     // Every row is one continuous trace across the sheet, positioned by real time (2.5 s per column),
-    // exactly like a printed 12-lead: no blank space between leads, and a short vertical
-    // separator where the next lead starts.
+    // exactly like a printed 12-lead: no blank space between leads; the trace simply steps
+    // to the next lead's baseline where it starts.
     const pxPerSecond = totalWidth / 10
     GRID.forEach((row, rowIndex) => {
       const y0 = marginTop + rowIndex * rowHeight
@@ -194,14 +194,6 @@ function ECGDisplay({ params, zoom = 1, onZoomChange, fitToContainer = false, ma
         })
         ctx.stroke()
 
-        if (colIndex > 0) {
-          const xs = start * pxPerSecond
-          ctx.lineWidth = 1.4
-          ctx.beginPath()
-          ctx.moveTo(xs, midY - 10)
-          ctx.lineTo(xs, midY + 10)
-          ctx.stroke()
-        }
         ctx.restore()
 
         const tail = waveform[waveform.length - 1]
