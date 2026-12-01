@@ -18,6 +18,8 @@ import {
   practiceDurationSeconds,
   submitPracticeCompletion,
 } from "@/lib/institution/submitPracticeCompletion"
+import { aiHeaders, useDemoMode } from "@/contexts/DemoModeContext"
+import { Button } from "@/components/ui/button"
 
 type Mode = "simulation" | "case-based"
 
@@ -45,6 +47,7 @@ export function ECGWorkbench({
   const [zoom, setZoom] = useState(1)
   const [historyCollapsed, setHistoryCollapsed] = useState(false)
   const { user, setWorkbenchMode } = useAuth()
+  const { demo, exitHref } = useDemoMode()
   const router = useRouter()
   const sessionStartedAt = useRef(Date.now())
 
@@ -80,7 +83,7 @@ export function ECGWorkbench({
   }
 
   const handleExit = () => {
-    router.push("/ecg")
+    router.push(demo ? exitHref : "/ecg")
   }
 
   const handleAnswerSubmit = async (answer: string): Promise<{ isCorrect: boolean; message: string; explanation?: string }> => {
@@ -91,7 +94,7 @@ export function ECGWorkbench({
     try {
       const response = await fetch("/api/ai/validate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: aiHeaders(demo),
         body: JSON.stringify({
           studentAnswer: answer,
           question: STEP_QUESTIONS[currentStep],
@@ -135,6 +138,9 @@ export function ECGWorkbench({
     const currentIndex = INTERPRETATION_STEPS.indexOf(currentStep)
     if (currentIndex < INTERPRETATION_STEPS.length - 1) {
       setCurrentStep(INTERPRETATION_STEPS[currentIndex + 1])
+    } else if (demo) {
+      setEcgParams(generateRandomECGParams())
+      setCurrentStep(INTERPRETATION_STEPS[0])
     } else {
       const attemptId = createPracticeAttemptId()
       void submitPracticeCompletion({
@@ -178,16 +184,12 @@ export function ECGWorkbench({
             {mode === "simulation" ? `Step ${INTERPRETATION_STEPS.indexOf(currentStep) + 1}/${INTERPRETATION_STEPS.length}` : "In Progress"}
           </span>
         </div>
-        <button
-          onClick={handleExit}
-          className="flex items-center gap-2 rounded-[9px] px-3 py-2 text-xs font-medium transition-colors"
-          style={{ color: "#6B6A65", border: "1px solid #E8E6DF" }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#F5F5F3"; e.currentTarget.style.borderColor = "#D8D5CC" }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.borderColor = "#E8E6DF" }}
-        >
+        <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={handleExit} className="gap-1.5 px-3.5 text-xs">
           <X className="h-3.5 w-3.5" />
-          Exit Session
-        </button>
+          {demo ? "All demos" : "Exit Session"}
+        </Button>
+        </div>
       </div>
 
       {/* Main content */}
@@ -244,24 +246,12 @@ export function ECGWorkbench({
 
           {/* Zoom controls */}
           <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5">
-            <button
-              onClick={() => nudgeZoom(0.25)}
-              className="flex items-center justify-center h-9 w-9 rounded-lg transition-colors"
-              style={{ backgroundColor: "white", border: "1px solid #E8E6DF" }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#C7D9FF" }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#E8E6DF" }}
-            >
-              <ZoomIn className="h-4 w-4" style={{ color: "#6B6A65" }} />
-            </button>
-            <button
-              onClick={() => nudgeZoom(-0.25)}
-              className="flex items-center justify-center h-9 w-9 rounded-lg transition-colors"
-              style={{ backgroundColor: "white", border: "1px solid #E8E6DF" }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#C7D9FF" }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#E8E6DF" }}
-            >
-              <ZoomOut className="h-4 w-4" style={{ color: "#6B6A65" }} />
-            </button>
+            <Button variant="outline" size="icon" aria-label="Zoom in" onClick={() => nudgeZoom(0.25)} className="h-9 w-9 p-0">
+              <ZoomIn className="h-4 w-4 text-[#6B6A65]" />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Zoom out" onClick={() => nudgeZoom(-0.25)} className="h-9 w-9 p-0">
+              <ZoomOut className="h-4 w-4 text-[#6B6A65]" />
+            </Button>
           </div>
 
           <div className="flex-1 flex items-center justify-center p-4">

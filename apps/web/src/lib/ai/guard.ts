@@ -1,3 +1,4 @@
+import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 
 import { getServerSession } from "@/server/auth/session"
@@ -37,6 +38,8 @@ export async function authorizeAiRequest(): Promise<AiAccess> {
   const userId = session?.user?.id
 
   if (!userId) {
+    const demo = authorizeDemoRequest()
+    if (demo) return demo
     return {
       ok: false,
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
@@ -87,4 +90,29 @@ export async function authorizeAiRequest(): Promise<AiAccess> {
       await incrementUsage(userId, AI_USAGE_FEATURE)
     },
   }
+}
+
+// The public demo (/demo) runs the AI tutor without an account. Its requests carry the
+// x-medlab-demo header and are capped per visitor and per server, so the free Groq quota
+// left for signed-in students is protected.
+export const DEMO_HEADER = "x-medlab-demo"
+const DEMO_PER_VISITOR_HOUR = Number(process.env.AI_DEMO_PER_HOUR || 40)
+const DEMO_PER_SERVER_DAY = Number(process.env.AI_DEMO_PER_DAY || 400)
+
+function authorizeDemoRequest(): AiAccess | null {
+  const h = headers()
+  if (h.get(DEMO_HEADER) !== "1") return null
+  const ip = (h.get("x-forwarded-for") || "").split(",")[0].trim() || h.get("x-real-ip") || "unknown"
+  const visitor = rateLimit(`ai-demo:${ip}`, DEMO_PER_VISITOR_HOUR, 60 * 60_000)
+  const server = visitor.allowed ? rateLimit("ai-demo:all", DEMO_PER_SERVER_DAY, 24 * 60 * 60_000) : visitor
+  if (!visitor.allowed || !server.allowed) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "The demo has reached its limit for now. Please try again in a little while.", code: "DEMO_LIMIT" },
+        { status: 429, headers: { "Retry-After": String(server.retryAfterSeconds) } }
+      ),
+    }
+  }
+  return { ok: true, userId: "demo", plan: "free", commitUsage: async () => {} }
 }

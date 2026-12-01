@@ -5,6 +5,8 @@ import { Lightbulb, Activity, Send, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { handleAiLimit } from "@/lib/ai/aiClientErrors"
 import type { XRayPathologyType, XRaySeverity, XRayView } from "@/lib/xray/types"
+import { aiHeaders, useDemoMode } from "@/contexts/DemoModeContext"
+import { Button } from "@/components/ui/button"
 
 const DR_RAY_AVATAR = "https://api.dicebear.com/9.x/big-smile/svg?seed=dr-ray-radiology&hair=wavyBob&eyes=normal&mouth=openedSmile&skinColor=efcc9f&hairColor=71635a&backgroundColor=eef3ff&scale=90&radius=50&accessoriesProbability=0"
 
@@ -50,6 +52,7 @@ export function XRayDoctorPanel({
     const [isLoading, setIsLoading] = useState(false)
     const [isAnsweringStep, setIsAnsweringStep] = useState(true)
     const scrollRef = useRef<HTMLDivElement>(null)
+    const { demo } = useDemoMode()
 
     const lastFetchedStep = useRef<string>("")
 
@@ -66,7 +69,7 @@ export function XRayDoctorPanel({
             try {
                 const response = await fetch("/api/ai/intro", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: aiHeaders(demo),
                     body: JSON.stringify({
                         step: currentStep,
                         context: `Patient study with ${pathology} (${severity} severity) in ${view} projection.`,
@@ -77,7 +80,7 @@ export function XRayDoctorPanel({
                 setMessages(prev => {
                     const alreadyHasStepIntro = prev.some(m => m.type === "step" && m.step === currentStep)
                     if (alreadyHasStepIntro) return prev
-                    return [...prev, { role: "assistant", content: data.introduction, type: "step", step: currentStep }]
+                    return [...prev, { role: "assistant", content: data.introduction || STEP_QUESTIONS[currentStep], type: "step", step: currentStep }]
                 })
             } catch (e) {
                 setMessages(prev => {
@@ -142,7 +145,7 @@ export function XRayDoctorPanel({
             } else {
                 const response = await fetch("/api/ai/hint", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: aiHeaders(demo),
                     body: JSON.stringify({
                         question: userMsg,
                         context: JSON.stringify({ type: "xray", currentStep, view, pathology, severity }),
@@ -211,16 +214,16 @@ export function XRayDoctorPanel({
                             style={{ ...bubbleStyle(msg), color: msg.role === "user" ? "#fff" : "#0E0F12" }}
                         >
                             {msg.type === "step" && (
-                                <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#0066FF" }}>
+                                <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: "#0066FF" }}>
                                     <Activity className="h-3 w-3" />
                                     Radiology Step
                                 </div>
                             )}
                             {msg.type === "feedback" && msg.feedbackType === "correct" && (
-                                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#16A34A" }}>Correct</div>
+                                <div className="mb-1.5 text-[12px] font-semibold" style={{ color: "#16A34A" }}>Correct</div>
                             )}
                             {msg.type === "feedback" && msg.feedbackType === "incorrect" && (
-                                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#DC2626" }}>Try Again</div>
+                                <div className="mb-1.5 text-[12px] font-semibold" style={{ color: "#DC2626" }}>Try Again</div>
                             )}
                             {msg.content}
                         </div>
@@ -244,22 +247,18 @@ export function XRayDoctorPanel({
                         const available = (hints[currentStep]?.length || 0)
                         const used = revealedHints.length
                         return (
-                            <button
+                            <Button
                                 key={i}
+                                type="button"
+                                size="sm"
+                                variant={i < used ? "default" : "outline"}
                                 onClick={revealNextHint}
                                 disabled={i >= available || i < used}
-                                className={cn(
-                                    "flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors",
-                                    i < used
-                                        ? "bg-[#EEF3FF] text-[#0066FF]"
-                                        : i >= available
-                                            ? "bg-[#F5F5F3] text-[#9B9A94] opacity-40"
-                                            : "bg-[#F5F5F3] text-[#6B6A65] hover:bg-[#EEEDEA]"
-                                )}
+                                className={cn("h-7 gap-1 px-2.5 py-0 text-[11px]", i < used && "disabled:opacity-100")}
                             >
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                                 Hint {i + 1}
-                            </button>
+                            </Button>
                         )
                     })}
                 </div>
@@ -278,14 +277,16 @@ export function XRayDoctorPanel({
                         disabled={isLoading}
                     />
                 </div>
-                <button
+                <Button
+                    type="button"
+                    size="icon"
+                    aria-label="Send"
                     onClick={handleSubmit}
                     disabled={isLoading || !inputValue.trim()}
-                    className="flex items-center justify-center h-10 w-10 shrink-0 rounded-xl transition-colors disabled:opacity-30"
-                    style={{ backgroundColor: "#0066FF" }}
+                    className="h-10 w-10 shrink-0 p-0"
                 >
                     <Send className="h-4 w-4 text-white" />
-                </button>
+                </Button>
             </div>
         </div>
     )

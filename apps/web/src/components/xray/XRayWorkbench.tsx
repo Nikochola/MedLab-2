@@ -23,7 +23,9 @@ import { XRAY_WARNING_TEXT } from "@/lib/xray/types"
 import { XRayDoctorPanel } from "@/components/simulation/XRayDoctorPanel"
 import { XRayAssessmentForm } from "@/components/case-based/XRayAssessmentForm"
 import { useAuth } from "@/contexts/AuthContext"
-import { XRAY_CREDIT, caseFromFilm, pickFilm, type LibraryFilm } from "@/lib/xray/library"
+import { XRAY_CREDIT, caseFromFilm, pickDemoFilm, pickFilm, type LibraryFilm } from "@/lib/xray/library"
+import { aiHeaders, useDemoMode } from "@/contexts/DemoModeContext"
+import { Button } from "@/components/ui/button"
 
 type Mode = "simulation" | "case-based"
 type XRayInterpretationStep = "view-and-quality" | "primary-pattern" | "localization" | "impression"
@@ -187,9 +189,10 @@ export function XRayWorkbench({
   courseId?: string | null
 }) {
   const [mode, setMode] = useState<Mode>(initialMode)
+  const { demo, exitHref } = useDemoMode()
   // Real reviewed films, when the library has any for this unit. Otherwise the older generated images.
   const [initial] = useState(() => {
-    const film = modality === "XRAY" ? pickFilm(unitId) : null
+    const film = modality === "XRAY" ? (demo ? pickDemoFilm() : pickFilm(unitId)) : null
     return { film, case: film ? caseFromFilm(film) : presetCase ?? getRandomCase() }
   })
   const [film, setFilm] = useState<LibraryFilm | null>(initial.film)
@@ -293,7 +296,7 @@ export function XRayWorkbench({
   }
 
   const handleExit = () => {
-    router.push("/ecg")
+    router.push(demo ? exitHref : "/ecg")
   }
 
   const handleAnswerSubmit = async (answer: string): Promise<{ isCorrect: boolean; message: string; explanation?: string }> => {
@@ -304,7 +307,7 @@ export function XRayWorkbench({
     try {
       const response = await fetch("/api/ai/validate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: aiHeaders(demo),
         body: JSON.stringify({
           studentAnswer: answer,
           question: `Step: ${currentStep}. Pathology: ${pathology}, Severity: ${severity}, View: ${view}.`,
@@ -352,7 +355,7 @@ export function XRayWorkbench({
     if (currentIndex < XRAY_STEPS.length - 1) {
       setCurrentStep(XRAY_STEPS[currentIndex + 1])
     } else {
-      const nextFilm = film ? pickFilm(unitId, film.id) : null
+      const nextFilm = film ? (demo ? pickDemoFilm(film.id) : pickFilm(unitId, film.id)) : null
       const nextCase = nextFilm ? caseFromFilm(nextFilm) : getRandomCase(currentCase.id)
       setFilm(nextFilm)
       setCurrentCase(nextCase)
@@ -380,16 +383,12 @@ export function XRayWorkbench({
             {mode === "simulation" ? `Step ${XRAY_STEPS.indexOf(currentStep) + 1}/${XRAY_STEPS.length}` : "In Progress"}
           </span>
         </div>
-        <button
-          onClick={handleExit}
-          className="flex items-center gap-2 rounded-[9px] px-3 py-2 text-xs font-medium transition-colors"
-          style={{ color: "#6B6A65", border: "1px solid #E8E6DF" }}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "#F5F5F3"; e.currentTarget.style.borderColor = "#D8D5CC" }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "transparent"; e.currentTarget.style.borderColor = "#E8E6DF" }}
-        >
+        <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={handleExit} className="gap-1.5 px-3.5 text-xs">
           <X className="h-3.5 w-3.5" />
-          Exit Session
-        </button>
+          {demo ? "All demos" : "Exit Session"}
+        </Button>
+        </div>
       </div>
 
       {/* Main content */}
@@ -413,7 +412,7 @@ export function XRayWorkbench({
           ) : (
             <div className="flex flex-col p-6 space-y-5 h-full">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "#9B9A94" }}>Medical History</p>
+                <p className="text-xs font-medium mb-1" style={{ color: "#9B9A94" }}>Medical History</p>
                 <h2 className="text-xl font-semibold" style={{ color: "#0E0F12" }}>{currentCase.patient}</h2>
                 <p className="text-sm mt-1" style={{ color: "#6B6A65" }}>{currentCase.history}</p>
               </div>
@@ -440,20 +439,12 @@ export function XRayWorkbench({
         <div className="flex-1 relative overflow-hidden flex flex-col" style={{ backgroundColor: "#0a0a0a" }}>
           {/* Zoom controls */}
           <div className="absolute top-4 right-4 z-10 flex items-center gap-1.5">
-            <button
-              onClick={() => nudgeZoom(0.25)}
-              className="flex items-center justify-center h-9 w-9 rounded-lg transition-colors"
-              style={{ backgroundColor: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}
-            >
-              <ZoomIn className="h-4 w-4 text-white/60" />
-            </button>
-            <button
-              onClick={() => nudgeZoom(-0.25)}
-              className="flex items-center justify-center h-9 w-9 rounded-lg transition-colors"
-              style={{ backgroundColor: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)" }}
-            >
-              <ZoomOut className="h-4 w-4 text-white/60" />
-            </button>
+            <Button variant="outline" size="icon" aria-label="Zoom in" onClick={() => nudgeZoom(0.25)} className="h-9 w-9 p-0">
+              <ZoomIn className="h-4 w-4 text-[#6B6A65]" />
+            </Button>
+            <Button variant="outline" size="icon" aria-label="Zoom out" onClick={() => nudgeZoom(-0.25)} className="h-9 w-9 p-0">
+              <ZoomOut className="h-4 w-4 text-[#6B6A65]" />
+            </Button>
           </div>
 
           <div

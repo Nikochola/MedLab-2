@@ -108,6 +108,8 @@ export async function middleware(request: NextRequest) {
   const isAdminLogin = pathname === "/admin/login"
   const isAuthPage = (pathname.includes("/login") || pathname.endsWith("/signup")) && !isAdminLogin
   const isAdminRoute = pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")
+  // Public files under app paths (the reviewed X-ray films), served to the signed-out demo too.
+  const isPublicFile = /\.(webp|png|jpe?g|svg|gif|riv|json|txt)$/i.test(pathname)
 
   const isProtected = (
     pathname.startsWith("/institution") ||
@@ -123,7 +125,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/ecg") ||
     pathname.startsWith("/ct") ||
     isAdminRoute
-  ) && !isAuthPage && !isSetupFlow
+  ) && !isAuthPage && !isSetupFlow && !isPublicFile
 
   // ── 1. Unauthenticated → login ───────────────────────────────────────────────
   if (!user && isProtected) {
@@ -184,7 +186,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── 3. Role-based access for authenticated users ─────────────────────────────
-  if (user && !isAuthPage && !isInviteFlow && !isSetupFlow) {
+  if (user && !isAuthPage && !isInviteFlow && !isSetupFlow && !isPublicFile) {
     const isInstitutionPath = pathname.startsWith("/institution")
     const isOnboardingPath = pathname.startsWith("/institution/onboarding")
     const isStudentPath = pathname.startsWith("/practice") || pathname.startsWith("/learn") ||

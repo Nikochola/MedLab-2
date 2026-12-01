@@ -44,6 +44,14 @@ export function pickFilm(unitId?: string, excludeId?: string): LibraryFilm | nul
   return from[Math.floor(Math.random() * from.length)]
 }
 
+/** For the public demo: mostly films with a finding, from any unit, so a visitor sees something to read. */
+export function pickDemoFilm(excludeId?: string): LibraryFilm | null {
+  const pool = XRAY_LIBRARY.filter((film) => film.id !== excludeId && film.finding !== "pacemaker" && film.bucket !== "film_quality")
+  const abnormal = pool.filter((film) => film.finding !== "normal")
+  const from = abnormal.length && Math.random() < 0.8 ? abnormal : pool
+  return from[Math.floor(Math.random() * from.length)] ?? null
+}
+
 function side(location: string) {
   const word = location.split(" ")[0]?.toLowerCase()
   if (word === "right" || word === "left") return word[0].toUpperCase() + word.slice(1)

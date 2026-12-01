@@ -265,6 +265,7 @@ export async function generateCaseFeedback(
   clinicalFindings: string,
   role: string = "expert cardiologist"
 ): Promise<CaseFeedback> {
+  if (/radiolog/i.test(role)) return generateRadiologyFeedback(studentAssessment, patientCase, clinicalFindings)
   const structuredAssessment = parseStructuredAssessment(studentAssessment)
   const expectedECG = parseExpectedECG(clinicalFindings)
   const expectedFindings = deriveExpectedFindings(clinicalFindings)
@@ -579,5 +580,60 @@ function getGenericFallback(): CaseFeedback {
     improvements: ["Summarize the main ECG abnormality, cite key measurements (PR/QRS/QT, axis, ST-T), and state a likely diagnosis with one-line reasoning."],
     resources: [],
     summary: "Unable to generate detailed feedback right now. Try again in a moment.",
+  }
+}
+
+/** Chest X-ray reports: graded against the film's reviewed finding, not ECG values. */
+async function generateRadiologyFeedback(studentAssessment: string, patientCase: string, filmFindings: string): Promise<CaseFeedback> {
+  const prompt = `You are an expert radiologist grading a medical student's chest X-ray report.
+
+THE CASE AND ITS REVIEWED ANSWER (the student saw the history and the film, not the answer):
+${patientCase}
+
+FILM GROUND TRUTH (pathology, severity, projection):
+${filmFindings}
+
+STUDENT'S REPORT (projection, quality, pattern, localisation, description, final diagnosis):
+${studentAssessment}
+
+YOUR TASK:
+- Judge each part of the report against the ground truth: projection, film quality, the main pattern, where it is, and the final impression.
+- Credit what is right as a strength. Flag anything wrong or missing as a correction and state the right answer.
+- Give 2-3 improvements tied to their mistakes, in the language of a systematic chest film review.
+- Do not mention ECGs. Do not praise empty or vague fields.
+
+Return ONLY valid JSON:
+{
+  "strengths": ["..."],
+  "corrections": ["..."],
+  "improvements": ["..."],
+  "resources": [{ "title": "...", "url": "https://...", "whyItMatters": "..." }],
+  "summary": "2-3 sentences: overall verdict and the most important thing to fix"
+}
+
+Rules:
+- Prefer Radiopaedia resources.
+- No markdown outside the JSON.`
+
+  try {
+    const response = await generateAIResponse(prompt)
+    const parsed = JSON.parse(response.match(/\{[\s\S]*\}/)?.[0] || "{}")
+    return {
+      strengths: Array.isArray(parsed.strengths) ? parsed.strengths : [],
+      corrections: Array.isArray(parsed.corrections) ? parsed.corrections : [],
+      improvements: Array.isArray(parsed.improvements) ? parsed.improvements : [],
+      resources: Array.isArray(parsed.resources)
+        ? parsed.resources.map((resource: CaseFeedbackResource) => ({ title: resource.title || "Suggested reading", url: resource.url, whyItMatters: resource.whyItMatters }))
+        : [],
+      summary: typeof parsed.summary === "string" ? parsed.summary : "Compare your report with the reviewed finding and work through the film systematically.",
+    }
+  } catch {
+    return {
+      strengths: [],
+      corrections: [],
+      improvements: ["Work through the film in order: projection and quality, airways, lungs and pleura, heart and mediastinum, bones and soft tissues."],
+      resources: [],
+      summary: "The tutor couldn't review this report just now. Try again in a moment.",
+    }
   }
 }

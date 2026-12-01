@@ -21,6 +21,7 @@ import {
     practiceDurationSeconds,
     submitPracticeCompletion,
 } from "@/lib/institution/submitPracticeCompletion"
+import { aiHeaders, useDemoMode } from "@/contexts/DemoModeContext"
 
 interface XRayAssessmentData {
     projection: "PA" | "AP" | "Lateral" | ""
@@ -40,7 +41,7 @@ interface XRayAssessmentFormProps {
 
 const inputClass = "w-full rounded-lg border border-[#E8E6DF] bg-white px-2.5 py-2 text-[13px] outline-none placeholder:text-[#9B9A94] focus:border-[#0066FF] focus:ring-1 focus:ring-[#0066FF]/20"
 const sectionClass = "rounded-xl border border-[#E8E6DF] bg-[#FAFAF8] p-3.5 space-y-3"
-const sectionLabel = "text-[10px] font-semibold uppercase tracking-[0.06em] text-[#9B9A94]"
+const sectionLabel = "text-[12px] font-semibold text-[#9B9A94]"
 
 function TogglePill({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) {
     return (
@@ -74,11 +75,16 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
     const [showFeedback, setShowFeedback] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const { user } = useAuth()
+    const { demo, restart } = useDemoMode()
     const startedAt = useRef(Date.now())
     const attemptId = useRef(createPracticeAttemptId())
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault()
+        if (demo) {
+            if (formData.diagnosis.trim()) void handleGetAIFeedback()
+            return
+        }
         if (!user) {
             toast.error("Please sign in to submit.")
             return
@@ -126,7 +132,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
         try {
             const response = await fetch("/api/ai/feedback", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: aiHeaders(demo),
                 body: JSON.stringify({
                     studentAssessment: JSON.stringify(formData),
                     patientCase: JSON.stringify(patientCase),
@@ -135,6 +141,10 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
                 }),
             })
 
+            if (demo && response.status === 429) {
+                setAiFeedback({ summary: "The demo has reached its limit for now. Please try again in a little while." })
+                return
+            }
             if (handleAiLimit(response)) return
 
             if (response.ok) {
@@ -246,6 +256,12 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
 
                 {/* Action buttons */}
                 <div className="shrink-0 space-y-2 px-5 py-3" style={{ borderTop: "1px solid #E8E6DF" }}>
+                    {demo ? (
+                        <Button type="submit" variant="default" size="lg" className="w-full" disabled={isLoadingFeedback || !formData.diagnosis.trim()}>
+                            {isLoadingFeedback ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            {formData.diagnosis.trim() ? "Submit for tutor review" : "Add your impression to submit"}
+                        </Button>
+                    ) : (<>
                     <Button type="submit" variant="default" size="lg" className="w-full" disabled={isSubmitting}>
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {isSubmitting ? "Saving…" : "Submit Assessment"}
@@ -265,6 +281,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
                         )}
                         AI Case Review
                     </Button>
+                    </>)}
                 </div>
             </form>
 
@@ -284,7 +301,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
                         {isLoadingFeedback ? (
                             <div className="flex flex-col items-center gap-3 py-12 text-[#9B9A94]">
                                 <Loader2 className="h-8 w-8 animate-spin" style={{ color: "#0066FF" }} />
-                                <p className="text-[10px] font-semibold uppercase tracking-widest">Analyzing Report Quality...</p>
+                                <p className="text-[12px] font-semibold">Reviewing your report…</p>
                             </div>
                         ) : aiFeedback ? (
                             <div className="space-y-4">
@@ -293,7 +310,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
                                 </div>
                                 {aiFeedback.corrections?.length > 0 && (
                                     <div className="space-y-2">
-                                        <p className="pl-1 text-[10px] font-semibold uppercase tracking-wider text-[#DC2626]">Clinical Adjustments</p>
+                                        <p className="pl-1 text-[12px] font-semibold text-[#DC2626]">Clinical Adjustments</p>
                                         {aiFeedback.corrections.map((c: string, i: number) => (
                                             <div key={i} className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-[#B91C1C]">{c}</div>
                                         ))}
@@ -301,7 +318,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
                                 )}
                                 {aiFeedback.strengths?.length > 0 && (
                                     <div className="space-y-2">
-                                        <p className="pl-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#0066FF" }}>Key Findings</p>
+                                        <p className="pl-1 text-[12px] font-semibold" style={{ color: "#0066FF" }}>Key Findings</p>
                                         {aiFeedback.strengths.map((s: string, i: number) => (
                                             <div key={i} className="rounded-xl border border-[#C7D9FF] bg-[#EEF3FF] p-3" style={{ color: "#0047CC" }}>{s}</div>
                                         ))}
@@ -315,6 +332,7 @@ export function XRayAssessmentForm({ patientCase, xrayFindings, unitId, courseId
 
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setShowFeedback(false)}>Close</Button>
+                        {demo ? <Button onClick={() => { setShowFeedback(false); restart() }} disabled={isLoadingFeedback}>Try another film</Button> : null}
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

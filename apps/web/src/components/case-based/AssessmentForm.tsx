@@ -19,6 +19,7 @@ import {
   practiceDurationSeconds,
   submitPracticeCompletion,
 } from "@/lib/institution/submitPracticeCompletion"
+import { aiHeaders, useDemoMode } from "@/contexts/DemoModeContext"
 
 interface AssessmentFormData {
   rate: string
@@ -105,7 +106,7 @@ function FeedbackSection({ icon: Icon, title, items, accent }: {
     <div className={cn("rounded-2xl border-2 p-4", accent)}>
       <div className="mb-3 flex items-center gap-2">
         <Icon className="h-4 w-4 shrink-0" />
-        <span className="text-[12px] font-bold uppercase tracking-wider">{title}</span>
+        <span className="text-[12px] font-semibold">{title}</span>
       </div>
       <ul className="flex flex-col gap-2">
         {items.map((item, i) => (
@@ -126,7 +127,7 @@ function AnimationPlaceholder({ label, className }: { label: string; className?:
       "flex w-full items-center justify-center rounded-3xl border-2 border-dashed border-[#D8D5CC] bg-[#F5F4EF] animate-pulse",
       className
     )}>
-      <span className="select-none text-[11px] font-semibold uppercase tracking-widest text-[#C5C3BB]">
+      <span className="select-none text-[12px] font-semibold text-[#C5C3BB]">
         {label}
       </span>
     </div>
@@ -244,6 +245,7 @@ function CelebScreen3({ xpEarned, onContinue }: { xpEarned: number; onContinue: 
 export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: AssessmentFormProps) {
   const router = useRouter()
   const { user } = useAuth()
+  const { demo, restart } = useDemoMode()
 
   const [formData, setFormData] = useState<AssessmentFormData>({
     rate: "", rhythm: "", prInterval: "", qrsInterval: "", qtInterval: "",
@@ -358,12 +360,12 @@ export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: A
   }
 
   const handleGetAIFeedback = async () => {
-    if (!user) { alert("Please sign in first."); return }
+    if (!user && !demo) { setFeedbackError("Sign in to get tutor feedback."); setShowFeedback(true); return }
     setFeedbackError(null)
     setAiFeedback(null)
     setIsLoadingFeedback(true)
     setShowFeedback(true)
-    submitAssessment()
+    if (!demo) submitAssessment()
     const assessmentSummary = JSON.stringify({
       rate: formData.rate, rhythm: formData.rhythm,
       prInterval: formData.prInterval, qrsInterval: formData.qrsInterval, qtInterval: formData.qtInterval,
@@ -373,9 +375,13 @@ export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: A
     try {
       const response = await fetch("/api/ai/feedback", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: aiHeaders(demo),
         body: JSON.stringify({ studentAssessment: assessmentSummary, patientCase: patientCase || "Patient case information", findings: ecgFindings || "ECG findings", role: "expert cardiologist" }),
       })
+      if (demo && response.status === 429) {
+        setFeedbackError("The demo has reached its limit for now. Please try again in a little while.")
+        return
+      }
       if (handleAiLimit(response)) return
       if (response.ok) {
         const data = await response.json()
@@ -468,7 +474,7 @@ export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: A
                 <div className="rounded-2xl border-2 border-[#E8E6DF] bg-[#FAFAF8] p-4">
                   <div className="mb-3 flex items-center gap-2 text-[#6B6A65]">
                     <BookOpen className="h-4 w-4 shrink-0" />
-                    <span className="text-[12px] font-bold uppercase tracking-wider">Resources</span>
+                    <span className="text-[12px] font-semibold">Resources</span>
                   </div>
                   <ul className="flex flex-col gap-2.5">
                     {aiFeedback.resources.map((resource, index) => (
@@ -489,6 +495,12 @@ export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: A
           )}
         </div>
 
+        {demo ? (
+          <div className="shrink-0 space-y-2 border-t border-[#F5F5F3] px-5 py-4">
+            <Button size="lg" className="w-full" onClick={restart} disabled={isLoadingFeedback}>Try another case</Button>
+            <Button asChild variant="outline" size="lg" className="w-full"><a href="/demo">All demos</a></Button>
+          </div>
+        ) : (
         <div className="shrink-0 border-t border-[#F5F5F3] px-5 py-4">
           <Button size="lg" className="w-full" onClick={async () => {
             if (isCompleting) return
@@ -511,6 +523,7 @@ export function AssessmentForm({ patientCase, ecgFindings, unitId, courseId }: A
             {isCompleting ? "Saving…" : "Finish"}
           </Button>
         </div>
+        )}
       </div>
     )
   }
