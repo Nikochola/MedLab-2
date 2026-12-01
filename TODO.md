@@ -64,30 +64,51 @@ A buyer will check what the site says. Each promise is either built, put in writ
 - [x] **"Clinician-reviewed"** removed from the landing page (meta description, hero, FAQ) and the About page. It now says cases are written against learning objectives and current guidelines.
 - [x] **SSO** says "available on request for annual contracts" on the landing FAQ and the Security page. The onboarding wizard has no SSO option a school can pick.
 - [x] **Integrations page:** LMS roster sync is marked Beta, with "email us before connecting". It has never been run against a real Canvas or Moodle.
-- [ ] **(You) Make sure these addresses receive mail:** support@, privacy@, security@, sales@, legal@, access@ and priority@ at getmedlab.com.
+- [ ] **(You) Make sure these addresses receive mail:** support@, privacy@, security@, sales@, legal@, access@ and priority@ at medlabinteractive.com.
 
 ## Phase 2: Onboard a signed school
-Most of this already exists. The work is checking it end to end and closing the gaps.
+- [x] **Request alert and auto-reply.**
+  - The team alert already existed and goes to `MEDLAB_TEAM_NOTIFICATION_EMAIL`, or the first of `MEDLAB_TEAM_EMAILS`.
+  - The requester now gets a "we'll reply within one working day" email, with the booking link if they asked for a call.
+  - Fixed a bug: Resend failures were being recorded as "sent".
+- [x] **Setup links.**
+  - Requests already had "Resend Setup Link" (a fresh 7-day link).
+  - Platform admin, then Setup links, now has "Send new link" or "Resend" for every unused link; the old link stops working.
+  - Expired, used and invalid links now show a clear screen with "Ask for a new link" or "Sign in", instead of a silent redirect.
+- [x] **Onboarding wizard cut to 3 steps:**
+  1. your account;
+  2. your institution, with profile and workspace on one screen;
+  3. invite your team (optional).
 
-- [ ] **Request alert.** Email us whenever someone submits a request (`app/api/institution/request-access`). Rate limiting is already in place.
-- [ ] **Approval.** Check the approval flow from `/internal/institution-requests` to the setup link. Add "resend" and "extend" for expired links.
-- [ ] **Setup links.** Clear screens for expired and already-used links, saying what happened and who to contact.
-- [ ] **Onboarding wizard.** Click through it as a new admin. Cut or merge any step that isn't needed.
-- [ ] **Student sheet.**
-  - A downloadable template (CSV and Google Sheets) that matches the importer's columns: `student_email`, `student_name`, `educator_name`, `educator_email`.
-  - A short guide to filling it in.
-  - A download link next to "CSV import".
-- [ ] **Import check.** Import 150 students. Confirm the invites send, the import doesn't time out, and errors are clear.
-- [ ] **Join code for each course.** A fallback for students the sheet missed.
-- [ ] **Sign in with Google and with Microsoft,** limited to the school's own email domain. This answers most SSO questions. **(You)** create the two sign-in apps, in Google Cloud and in Azure. SAML stays "on request", set up per school with its IT team.
-- [ ] **Onboarding wizard billing:** the wizard asks for card details. Make invoice or purchase order the default for institutions, and remove the card fields if nothing uses them.
-- [ ] **Getting-started checklist** on the admin overview:
-  - create a course;
-  - invite faculty;
-  - import students;
-  - assign the first unit.
-- [ ] **Empty screens.** Every portal page with no data offers one clear next action.
-- [ ] **Emails. (You)** Verify the sending domain in Resend: SPF, DKIM and DMARC for `getmedlab.com`. Then send a test invite to Gmail and to Outlook, and check it doesn't land in spam.
+  The plan step is gone: the plan comes from the agreement and is set in platform admin. No payment details are asked for.
+- [x] **Student sheet.**
+  - "Download the student sheet" on each class's student page, with plain instructions.
+  - The importer accepts Excel's UTF-8 files, semicolon or tab separators, and loose headers ("Email", "Full name").
+  - A guide for school admins: `docs/sales/student-sheet-guide.md`.
+- [x] **Join code for each class.** Educators turn it on, show the code or link, and can replace it or turn it off.
+  - **Joining:** students go to `/join`, sign up or sign in, and enter the code.
+  - **Limits:** the institution's seat limit is respected, and students removed from a class can't rejoin with the code.
+- [x] **Database update applied** (30 Nov 2026): join codes and class curricula.
+- [x] **Social sign-in turned off** (Google and Microsoft). Everyone is invited by email and uses email and password.
+- [x] **Set-up guide** on every admin page (expanded on Overview): create a class, invite educators, add students, set a class's curriculum, students start practising. It disappears when all five are done.
+- [x] **Empty screens:** every portal page with no data offers one next action.
+- [ ] **Import check with 150 students.** Not run yet. Once Resend's domain is verified, run it with addresses that all forward to one inbox (for example 150 aliases on the catch-all below), so nothing goes to real people.
+- [ ] **Wizard step 2,** the merged screen, not yet seen in a browser. Getting past step 1 needs a real verification email.
+- [ ] **Emails. (You). Blocks launch.** No invitation can be sent until `medlabinteractive.com` is verified in Resend. Both parts below are free.
+  1. **Sending (Resend, free plan: 3,000 emails a month, 100 a day).** Add the domain at resend.com/domains and add the DNS records it shows (SPF and DKIM, plus a DMARC record) wherever the domain's DNS is managed. Invitations send from `noreply@`, which needs no mailbox.
+  2. **Receiving: one address, `hello@medlabinteractive.com`,** used everywhere on the site and in the documents. Forward it to your own Gmail for free with one of:
+     - **Cloudflare Email Routing**: free and unlimited, if the domain's DNS is on Cloudflare. Turn on "catch-all", so any address at the domain reaches you.
+     - **ImprovMX**: free plan for one domain, if the DNS stays where it is.
+
+     To reply as hello@, add it in Gmail under "Send mail as", using Resend's SMTP details (free).
+  3. **Test:** once Resend shows Verified, send one invite to a Gmail and one to an Outlook address, and check neither lands in spam.
+  4. **Vercel:** set `INSTITUTION_REPLY_TO_EMAIL=hello@medlabinteractive.com` (it's already set locally).
+
+### Phase 2: still to build
+- [x] **Curriculum is chosen in the case library.** With a class selected, admins add or remove units and set or remove a plan; units show "In curriculum". The class Curriculum tab is a read-only summary with a link to the library.
+- [x] **Free practice switch for each class** (on by default), on the class Curriculum tab. Off: students can open only their curriculum and assignments; other units show as locked, and opening one directly explains why.
+- [x] **Assignments inside classes:** educators assign from the curriculum, schedule a plan, change deadlines, archive; each assignment shows every student's status. Overview shows "Due this week".
+- [x] **Curriculum, free practice and join codes tested end to end** on the live database (11 checks) and in the browser. Fixed on the way: joining by code always failed, because it asked for a seat-limit column that doesn't exist.
 
 ## Phase 3: No unfinished screens
 - [ ] **Remove "Coming soon":**
@@ -144,6 +165,21 @@ Most of this already exists. The work is checking it end to end and closing the 
 **Launch is done when** a fake university runs through the six steps in "The goal" on production, with no help, and the end-to-end tests pass.
 
 ---
+
+## After launch: the MedLab standard
+Three pieces that work together, each simple enough to adopt anywhere. Free and public, so they spread; MedLab is where they're taught and measured.
+
+1. **The MedLab Read.** A fixed seven-step way to read an ECG: rhythm, rate, axis, intervals, chambers, ischaemia, conclusion. A one-page card and a scoring rubric for each step. Every MedLab case already follows it. Publish it openly, so OSCEs, textbooks and other schools can cite it.
+2. **MedLab Levels.** Four levels of ECG competence, each defined by what the reader can reliably identify and a pass mark:
+   - Level 1: normal ECG, rate and rhythm;
+   - Level 2: axis, intervals and blocks;
+   - Level 3: ischaemia, infarction and common arrhythmias;
+   - Level 4: acute and complex cases under time pressure.
+
+   Each level has an assessed exam, built on exam mode (Phase 3). Students list "MedLab ECG Level 3"; schools can set a level as a graduation requirement.
+3. **The MedLab Score.** One 0–100 number for each competency, scored with the Read's rubric, so it means the same thing at every school. Schools see where their cohort sits against an anonymised benchmark. The Levels are thresholds on this score.
+
+Order: publish the Read first, since it costs nothing and everything else builds on it. Then the Score, from the data MedLab already collects. Then the Levels, once exam mode exists. Later, the same three for the chest X-ray.
 
 ## After launch: what makes MedLab hard to cancel
 1. **Exam mode:** a different ECG for every student. Plan: `docs/plans/exam-mode.md`. This leads the demo once it exists.

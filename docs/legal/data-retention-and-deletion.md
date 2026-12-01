@@ -27,10 +27,10 @@ This policy says how long MedLab keeps each kind of data, and how it is deleted.
 
   It also deletes people's accounts, except for anyone who belongs to another institution or pays for MedLab themselves. A deletion receipt (counts per table, who deleted it and when) is written to the server log, and we email a confirmation to the school.
 - **A single student, at the institution's request.** We delete the student's account and practice history within 30 days. Removing a student from a class in the portal takes away their access, but doesn't delete their past attempts, so the class record stays complete.
-- **A student's own account.** Deleted from the app, or by emailing privacy@getmedlab.com.
+- **A student's own account.** Deleted from the app, or by emailing hello@medlabinteractive.com.
 
 ## Exports
 An institution administrator can download everything the institution holds at any time, from **Settings, then Export all data**. Faculty can export attempts and reports as CSV from the Reports page.
 
 ## Requests
-Email **privacy@getmedlab.com**. We confirm within [5] working days and complete deletions within 30 days.
+Email **hello@medlabinteractive.com**. We confirm within [5] working days and complete deletions within 30 days.

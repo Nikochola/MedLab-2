@@ -34,6 +34,6 @@ When an institution uses MedLab, MedLab acts as a **school official with a legit
 The AI tutor receives the case and the student's answer. Before a request leaves MedLab, names, email addresses, identifiers, phone numbers and links are removed from it. The provider, Groq, runs open models. It doesn't keep API inputs by default or use them for training.
 
 ## Contacts
-- Privacy requests: privacy@getmedlab.com
-- Security reports: security@getmedlab.com
+- Privacy requests: hello@medlabinteractive.com
+- Security reports: hello@medlabinteractive.com
 - Data Processing Agreement: available to sign before any student data arrives.
