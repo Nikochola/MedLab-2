@@ -92,12 +92,12 @@ export function SharedNavbar({ active }: { active?: string }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <Link href={tryDemoUrl()} className="hidden rounded-[9px] px-3 py-2 text-[14px] font-medium text-[#6B6A65] transition-colors hover:bg-[#F4F6FA] hover:text-[#0E0F12] md:block">
-            Try it now
-          </Link>
-          <Link href={buildInstitutionUrl("/institution/login")} className="hidden rounded-[9px] px-3 py-2 text-[14px] font-semibold text-[#0E0F12] transition-colors hover:bg-[#F4F6FA] md:block">
-            Log in
-          </Link>
+          <Button size="sm" variant="outline" className="hidden md:inline-flex" asChild>
+            <Link href={tryDemoUrl()}>Try it now</Link>
+          </Button>
+          <Button size="sm" variant="outline" className="hidden md:inline-flex" asChild>
+            <Link href={buildInstitutionUrl("/institution/login")}>Log in</Link>
+          </Button>
           <Button size="sm" className="hidden md:inline-flex" asChild>
             <Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link>
           </Button>

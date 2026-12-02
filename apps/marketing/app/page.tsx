@@ -11,7 +11,7 @@ import { ProductShot, type Shot } from "@/components/portal/PortalReplica"
 import { XrayFilm } from "@/components/radiology/XrayFilm"
 import { RadiologyViewer } from "@/components/radiology/RadiologyViewer"
 import { RequestAccessDialog } from "./components/RequestAccessDialog"
-import { DEMO_BOOKING_URL, tryDemoUrl } from "./lib/runtimeUrls"
+import { DEMO_BOOKING_URL } from "./lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: { absolute: "MedLab | The clinical reasoning platform for medical schools" },
@@ -50,7 +50,7 @@ const wrap = "mx-auto w-full max-w-[1200px] px-5 md:px-10"
 function Hero() {
   return (
     <section>
-      <div className={`${wrap} flex flex-col items-center pb-14 pt-14 text-center md:pb-16 md:pt-20`}>
+      <div className={`${wrap} flex flex-col items-center pb-14 pt-8 text-center md:pb-16 md:pt-11`}>
         <Link
           href="/rhythmlab"
           className="inline-flex items-center gap-3 rounded-full border border-[#E3E6EB] bg-white py-1.5 pl-1.5 pr-2 text-[14px] text-[#0E0F12] transition-colors hover:bg-[#F7F8FA] md:text-[15px]"
@@ -60,7 +60,7 @@ function Hero() {
           <span className="hidden text-[#6B6A65] sm:inline">Unlimited 12-lead ECGs</span>
           <span className="grid h-7 w-7 place-items-center rounded-full bg-[#F4F6FA]" aria-hidden="true"><ArrowUpRight /></span>
         </Link>
-        <h1 className="m-0 mt-8 max-w-[15ch] text-balance text-[clamp(42px,6.4vw,88px)] font-bold leading-[0.98] tracking-[-0.05em] text-[#0E0F12]">
+        <h1 className="m-0 mt-5 max-w-[15ch] text-balance text-[clamp(42px,6.4vw,88px)] font-bold leading-[0.98] tracking-[-0.05em] text-[#0E0F12]">
           Clinical reasoning, practised by every student.
         </h1>
         <p className="m-0 mt-6 max-w-[54ch] text-[18px] leading-[1.6] text-[#4A4A48] md:text-[19px]">
@@ -69,9 +69,6 @@ function Hero() {
         <div className="mt-9">
           <Actions openFromQuery />
         </div>
-        <p className="m-0 mt-5 text-[15px] text-[#6B6A65]">
-          Or <Link href={tryDemoUrl()} className="font-semibold text-[#0066FF] hover:underline">try an ECG or chest X-ray now</Link>, no account needed.
-        </p>
       </div>
       <HeroCards />
     </section>
