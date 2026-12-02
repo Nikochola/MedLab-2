@@ -22,7 +22,7 @@ export function ProductShot({ shot, priority = false }: { shot: Shot; priority?:
       src={item.src}
       alt={item.alt}
       width={2000}
-      height={1702}
+      height={shot === "overview" ? 1250 : 1703}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       className="mx-auto block h-auto w-full max-w-[1040px]"

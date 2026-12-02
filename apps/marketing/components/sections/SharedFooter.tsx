@@ -13,7 +13,9 @@ const columns = [
   {
     title: "MedLab",
     links: [
-      { label: "For students", href: "/students" },
+      { label: "Faculty portal", href: "/faculty" },
+      { label: "Educator portal", href: "/educators" },
+      { label: "Student portal", href: "/students" },
       { label: "Blog", href: "/blog" },
       { label: "About", href: "/about" },
     ],
@@ -43,7 +45,7 @@ export function SharedFooter() {
         </div>
         {columns.map((column) => (
           <div key={column.title}>
-            <p style={{ fontSize: 12, fontWeight: 700, color: "#0E0F12", letterSpacing: "0.06em", textTransform: "uppercase", margin: "0 0 14px" }}>{column.title}</p>
+            <p style={{ fontSize: 14, fontWeight: 600, color: "#0E0F12", margin: "0 0 14px" }}>{column.title}</p>
             <ul className="flex flex-col gap-2.5" style={{ margin: 0, padding: 0, listStyle: "none" }}>
               {column.links.map((link) => (
                 <li key={link.label}>

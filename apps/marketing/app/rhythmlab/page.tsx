@@ -7,7 +7,7 @@ import { MonitorStrip } from "@/components/ecg/MonitorStrip"
 import { RhythmLabLogo } from "@/components/brand/RhythmLabLogo"
 import { RhythmLabMonitor } from "@/components/ecg/RhythmLabMonitor"
 import { IntervalLab } from "@/components/ecg/IntervalLab"
-import { DEMO_BOOKING_URL, buildStudentAppUrl } from "../lib/runtimeUrls"
+import { DEMO_BOOKING_URL, tryDemoUrl } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "RhythmLab",
@@ -101,7 +101,7 @@ export default function RhythmLabPage() {
           <p className="mx-auto m-0 mt-4 max-w-[48ch] text-[17px] leading-[1.6] text-[#4A4A48]">RhythmLab comes with every MedLab workspace, alongside the curriculum and faculty portal.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
-            <Button variant="outline" asChild><Link href={buildStudentAppUrl("/student/signup")}>I&apos;m a student</Link></Button>
+            <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try an ECG now</Link></Button>
           </div>
         </section>
       </main>

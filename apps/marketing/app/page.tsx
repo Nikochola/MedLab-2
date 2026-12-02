@@ -173,7 +173,7 @@ function ReportCard() {
           ))}
         </ul>
       </div>
-      <CardFooter label="Reports" href="#faculty" />
+      <CardFooter label="Reports" href="/faculty" />
     </div>
   )
 }
@@ -181,17 +181,17 @@ function ReportCard() {
 function PortalCard() {
   return (
     <div className={`${card} h-[380px] md:h-[460px]`}>
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden pl-6 pt-6 md:pl-8 md:pt-8">
         <img
           src="/images/product/overview.webp"
-          alt="MedLab faculty portal overview with recent student activity and classes"
+          alt="MedLab faculty portal overview: active students, what is due this week, recent student activity and classes"
           width={2000}
-          height={1702}
-          className="absolute left-6 top-6 w-[150%] max-w-none rounded-[14px] md:left-8 md:top-8 md:w-[118%]"
+          height={1250}
+          className="!m-0 block w-[160%] max-w-none rounded-tl-[14px] ring-1 ring-[#E3E8F0] md:w-[125%]"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F4F6FA] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#F4F6FA] to-transparent" />
       </div>
-      <CardFooter label="Faculty portal" href="#faculty" />
+      <CardFooter label="Faculty portal" href="/faculty" />
     </div>
   )
 }

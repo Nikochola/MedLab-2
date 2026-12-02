@@ -7,6 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Array<[string, number]> = [
     ["/", 1],
     ["/curriculum", 0.9],
+    ["/faculty", 0.8],
+    ["/educators", 0.8],
     ["/security", 0.8],
     ["/about", 0.7],
     ["/rhythmlab", 0.6],

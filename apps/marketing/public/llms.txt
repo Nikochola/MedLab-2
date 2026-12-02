@@ -25,5 +25,7 @@ Deans of medical education, course and clerkship directors, clinical skills lead
 - [Curriculum and case catalogue](https://medlabinteractive.com/curriculum)
 - [Security and data protection](https://medlabinteractive.com/security)
 - [About MedLab](https://medlabinteractive.com/about)
-- [For students](https://medlabinteractive.com/students)
+- [Faculty portal: what administrators manage](https://medlabinteractive.com/faculty)
+- [Educator portal: what teaching staff see](https://medlabinteractive.com/educators)
+- [Student portal: what students practise](https://medlabinteractive.com/students)
 - Contact: hello@medlabinteractive.com
