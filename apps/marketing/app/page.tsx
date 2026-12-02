@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { SEMESTER_TEMPLATES } from "@medlab/curriculum"
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { FAQAccordion } from "@/components/sections/FAQAccordion"
@@ -11,7 +12,7 @@ import { ProductShot, type Shot } from "@/components/portal/PortalReplica"
 import { XrayFilm } from "@/components/radiology/XrayFilm"
 import { RadiologyViewer } from "@/components/radiology/RadiologyViewer"
 import { RequestAccessDialog } from "./components/RequestAccessDialog"
-import { DEMO_BOOKING_URL } from "./lib/runtimeUrls"
+import { tryDemoUrl } from "./lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: { absolute: "MedLab | The clinical reasoning platform for medical schools" },
@@ -34,11 +35,11 @@ function PilotButton({ label = "Start a semester pilot", openFromQuery = false, 
   )
 }
 
-function Actions({ openFromQuery = false }: { openFromQuery?: boolean }) {
+function Actions() {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-      <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
-      <PilotButton openFromQuery={openFromQuery} />
+      <BookDemoButton />
+      <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try a case yourself</Link></Button>
     </div>
   )
 }
@@ -67,7 +68,7 @@ function Hero() {
           Guideline-based cases, unlimited ECGs, chest radiology and a faculty portal that turns every attempt into evidence of how your students reason.
         </p>
         <div className="mt-9">
-          <Actions openFromQuery />
+          <Actions />
         </div>
       </div>
       <HeroCards />
@@ -458,8 +459,10 @@ function Pilot() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3">
-            <PilotButton className={primaryClass} />
-            <a href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer" className="text-center text-[15px] font-semibold text-[#0066FF] hover:underline">Or book a demo first</a>
+            <PilotButton className={primaryClass} openFromQuery />
+            <Suspense fallback={null}>
+              <RequestAccessDialog intent="demo" triggerLabel="Or book a demo first" triggerClassName="text-center text-[15px] font-semibold text-[#0066FF] hover:underline" />
+            </Suspense>
           </div>
         </div>
       </div>

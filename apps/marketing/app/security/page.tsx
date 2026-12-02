@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { JetBrains_Mono } from "next/font/google"
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { DataFlowDiagram } from "@/components/security/DataFlowDiagram"
 import { AsciiField } from "@/components/security/AsciiField"
-import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
 
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap" })
 
@@ -256,7 +256,7 @@ function Close() {
             Bring them to a call. We will walk through how MedLab would sit inside your institution, and send the documents afterwards.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a call</Link></Button>
+            <BookDemoButton label="Book a call" />
             <Button variant="outline" asChild><Link href="/privacy">Read the privacy policy</Link></Button>
           </div>
         </div>

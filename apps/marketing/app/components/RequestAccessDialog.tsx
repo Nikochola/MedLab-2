@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
+import { tryDemoUrl } from "../lib/runtimeUrls"
 
 // Local testing only: lets the team walk through the flow with personal addresses. Never true in production.
 const allowPersonalEmail = process.env.NODE_ENV === "development"
@@ -33,9 +33,15 @@ function isPersonalEmail(email: string) {
   return PERSONAL_DOMAINS.has(domain)
 }
 
-type Intent = "pilot" | "access"
+type Intent = "demo" | "pilot" | "access"
 
 const COPY: Record<Intent, { eyebrow: string; title: string; body: string; submit: string }> = {
+  demo: {
+    eyebrow: "",
+    title: "Book a demo",
+    body: "Tell us a little about your program. We'll reply within one business day with a few times for a 30-minute walkthrough of MedLab.",
+    submit: "Request a demo",
+  },
   pilot: {
     eyebrow: "Semester pilot",
     title: "Start a semester pilot",
@@ -57,8 +63,9 @@ export function RequestAccessDialog(input: {
   triggerLabel: string
   triggerClassName: string
   intent?: Intent
-  /** Open automatically when the URL has ?requestAccess=1 (only one dialog per page should set this). */
+  /** Open automatically when the URL has this query (?requestAccess=1 by default). Only one dialog per page should set it. */
   openFromQuery?: boolean
+  queryKey?: string
 }) {
   const intent = input.intent || "access"
   const copy = COPY[intent]
@@ -67,11 +74,12 @@ export function RequestAccessDialog(input: {
   const [status, setStatus] = useState<"idle" | "submitting" | "submitted">("idle")
   const [error, setError] = useState<string | null>(null)
   const [workEmail, setWorkEmail] = useState("")
+  const [institutionType, setInstitutionType] = useState("Medical School")
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (input.openFromQuery && searchParams.get("requestAccess") === "1") setOpen(true)
-  }, [input.openFromQuery, searchParams])
+    if (input.openFromQuery && searchParams.get(input.queryKey || "requestAccess") === "1") setOpen(true)
+  }, [input.openFromQuery, input.queryKey, searchParams])
 
   useEffect(() => {
     if (!open) return
@@ -96,9 +104,9 @@ export function RequestAccessDialog(input: {
       fullName: String(formData.get("fullName") || ""),
       workEmail: String(formData.get("workEmail") || ""),
       institutionName: String(formData.get("institutionName") || ""),
-      institutionType: String(formData.get("institutionType") || ""),
+      institutionType,
       estimatedStudents: Number(formData.get("estimatedStudents") || 0),
-      message: intent === "pilot" ? `[Semester pilot request] ${message}`.trim() : message,
+      message: intent === "pilot" ? `[Semester pilot request] ${message}`.trim() : intent === "demo" ? `[Demo request] ${message}`.trim() : message,
       wantsMeeting: true,
     }
 
@@ -147,16 +155,16 @@ export function RequestAccessDialog(input: {
                 </div>
                 <h2 id="request-access-title" className="mt-5 text-[26px] font-bold tracking-[-0.03em] text-[#0E0F12]">Request received</h2>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#6B6A65]">
-                  We&apos;ll reply within one business day. If you&apos;d like to move faster, pick a time for a 30-minute call now.
+                  {intent === "demo" ? "We\u2019ll reply within one business day with a few times for your demo." : "We\u2019ll reply within one business day."} In the meantime, you can try a case the way your students would.
                 </p>
-                <a href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer" className="mt-6 inline-flex h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#0047CC] bg-[#0066FF] px-6 text-sm font-semibold text-white shadow-[0_3px_0_#0047CC] transition hover:brightness-110">
-                  Book a call
+                <a href={tryDemoUrl()} className="mt-6 inline-flex h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#D8D5CC] bg-white px-6 text-sm font-semibold text-[#0E0F12] shadow-[0_3px_0_#D8D5CC] transition hover:bg-[#F5F6F8] active:translate-y-[3px] active:shadow-none">
+                  Try a case yourself
                 </a>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-[#0066FF]">{copy.eyebrow}</p>
+                  {copy.eyebrow ? <p className="text-[13px] font-semibold text-[#0066FF]">{copy.eyebrow}</p> : null}
                   <h2 id="request-access-title" className="mt-2 text-[28px] font-bold leading-tight tracking-[-0.035em] text-[#0E0F12]">{copy.title}</h2>
                   <p className="mt-2 text-sm leading-6 text-[#6B6A65]">{copy.body}</p>
                 </div>
@@ -175,22 +183,28 @@ export function RequestAccessDialog(input: {
                     <span className={labelStyle}>Institution</span>
                     <input name="institutionName" required autoComplete="organization" className={inputStyle} />
                   </label>
-                  <label className="block">
-                    <span className={labelStyle}>Institution type</span>
-                    <select name="institutionType" defaultValue="Medical School" className={inputStyle}>
-                      <option>Medical School</option>
-                      <option>University</option>
-                      <option>Hospital</option>
-                      <option>Residency Program</option>
-                      <option>Other</option>
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className={labelStyle}>{intent === "pilot" ? "Students in the pilot course" : "Estimated students"}</span>
-                    <input name="estimatedStudents" type="number" min="1" required className={inputStyle} />
+                  <fieldset className="md:col-span-2">
+                    <legend className={labelStyle}>Institution type</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {["Medical School", "University", "Hospital", "Residency Program", "Other"].map((type) => (
+                        <button
+                          key={type}
+                          type="button"
+                          aria-pressed={institutionType === type}
+                          onClick={() => setInstitutionType(type)}
+                          className={`rounded-full border-[1.5px] px-3.5 py-1.5 text-[13px] font-medium transition ${institutionType === type ? "border-[#0066FF] bg-[#EEF3FF] text-[#0047CC]" : "border-[#D9DCE1] bg-white text-[#4A4A48] hover:border-[#B9C0CA]"}`}
+                        >
+                          {type}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <label className="block md:col-span-2">
+                    <span className={labelStyle}>{intent === "pilot" ? "Students in the pilot course" : "Students in your program"}</span>
+                    <input name="estimatedStudents" type="text" inputMode="numeric" pattern="[0-9]*" required className={inputStyle} />
                   </label>
                   <label className="block md:col-span-2">
-                    <span className={labelStyle}>{intent === "pilot" ? "Which course or block? (optional)" : "What would you like to use MedLab for? (optional)"}</span>
+                    <span className={labelStyle}>{intent === "pilot" ? "Which course or block? (optional)" : intent === "demo" ? "Anything we should know before the call? (optional)" : "What would you like to use MedLab for? (optional)"}</span>
                     <textarea name="message" rows={3} placeholder={intent === "pilot" ? "e.g. Year 2 cardiology block, starting February" : ""} className={`${inputStyle} h-auto py-3`} />
                   </label>
                 </div>

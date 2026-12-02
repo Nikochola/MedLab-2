@@ -4,8 +4,10 @@ import { CaretRight } from "@phosphor-icons/react/dist/ssr"
 import { RhythmStrip } from "@/components/demo/RhythmStrip"
 import { Button } from "@/components/ui/button"
 import { XRAY_CREDIT } from "@/lib/xray/library"
+import { buildMarketingUrl } from "@/lib/runtimeUrls"
 
-const BOOKING_URL = process.env.NEXT_PUBLIC_CAL_BOOKING_URL || "https://cal.com/medlab"
+// Opens the demo request form on the marketing site.
+const BOOKING_URL = buildMarketingUrl("/?bookDemo=1")
 
 type Session = { href: string; title: string; text: string; time: string }
 
@@ -48,7 +50,7 @@ export default function DemoPage() {
           <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 19 }} />
         </a>
         <Button asChild size="sm">
-          <a href={BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</a>
+          <a href={BOOKING_URL}>Book a demo</a>
         </Button>
       </header>
 

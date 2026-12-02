@@ -3,12 +3,13 @@ import Link from "next/link"
 import { SEMESTER_TEMPLATES } from "@medlab/curriculum"
 
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { FAQAccordion } from "@/components/sections/FAQAccordion"
 import { Desktop } from "@/components/portal/Devices"
 import { FeatureRow } from "@/components/portal/FeatureRow"
-import { DEMO_BOOKING_URL, tryDemoUrl } from "../lib/runtimeUrls"
+import { tryDemoUrl } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "Faculty portal",
@@ -52,7 +53,7 @@ export default function FacultyPage() {
             Set the curriculum for every class, follow how each cohort is doing, and bring a clear competency report to curriculum review. All from one portal.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+            <BookDemoButton />
             <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try what students see</Link></Button>
           </div>
         </section>
@@ -113,7 +114,7 @@ export default function FacultyPage() {
               In a 30-minute call we walk through the faculty portal and map MedLab to one of your teaching blocks.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+              <BookDemoButton />
               <Button variant="outline" asChild><Link href="/#pilot">Start a semester pilot</Link></Button>
             </div>
           </div>

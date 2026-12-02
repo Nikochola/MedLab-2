@@ -2,12 +2,13 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { FAQAccordion } from "@/components/sections/FAQAccordion"
 import { Laptop } from "@/components/portal/Devices"
 import { FeatureRow } from "@/components/portal/FeatureRow"
-import { DEMO_BOOKING_URL, tryDemoUrl } from "../lib/runtimeUrls"
+import { tryDemoUrl } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "Educator portal",
@@ -51,7 +52,7 @@ export default function EducatorsPage() {
             Each educator sees their own week of teaching: what is due, who has done it, who needs attention and what to teach next. No spreadsheets, no extra marking.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+            <BookDemoButton />
             <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try what students see</Link></Button>
           </div>
         </section>
@@ -109,7 +110,7 @@ export default function EducatorsPage() {
               We set up your classes and curriculum with you, and your educators follow their students from day one. A 30-minute call is enough to see the portal.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+              <BookDemoButton />
               <Button variant="outline" asChild><Link href="/faculty">See the faculty portal</Link></Button>
             </div>
           </div>

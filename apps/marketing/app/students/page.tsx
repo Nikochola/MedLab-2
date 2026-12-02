@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { FAQAccordion } from "@/components/sections/FAQAccordion"
 import { Laptop, Tablet } from "@/components/portal/Devices"
 import { FeatureRow } from "@/components/portal/FeatureRow"
-import { DEMO_BOOKING_URL, tryDemoUrl } from "../lib/runtimeUrls"
+import { tryDemoUrl } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "Student portal",
@@ -49,7 +50,7 @@ export default function StudentsPage() {
             Students read ECGs, chest X-rays and patient cases with a tutor that questions their reasoning and shows them how to work it out. Every attempt is scored and reported to your faculty.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+            <BookDemoButton />
             <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try what students see</Link></Button>
           </div>
         </section>
@@ -112,7 +113,7 @@ export default function StudentsPage() {
               Open an ECG or chest X-ray session now, no account needed, or book a call and we will walk you through a semester with your own classes.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+              <BookDemoButton />
               <Button variant="outline" asChild><Link href={tryDemoUrl()}>Try what students see</Link></Button>
             </div>
           </div>

@@ -15,9 +15,9 @@ import {
   type Track,
 } from "@medlab/curriculum"
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
-import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "Curriculum",
@@ -339,7 +339,7 @@ function Close() {
         We will map these units onto your syllabus with you, week by week.
       </p>
       <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-        <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+        <BookDemoButton />
         <Button variant="outline" asChild><Link href="/">MedLab for medical schools</Link></Button>
       </div>
     </section>

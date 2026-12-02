@@ -21,7 +21,6 @@ const teamNotificationEmail =
   process.env.MEDLAB_TEAM_NOTIFICATION_EMAIL ||
   (process.env.MEDLAB_TEAM_EMAILS || "").split(",").map((value) => value.trim()).filter(Boolean)[0] ||
   ""
-const calBookingUrl = process.env.NEXT_PUBLIC_CAL_BOOKING_URL || process.env.CAL_BOOKING_URL || "https://www.cal.eu/medlab"
 
 const resend = resendApiKey ? new Resend(resendApiKey) : null
 
@@ -220,7 +219,7 @@ async function sendInternalInstitutionRequestNotification(payload: {
       ? sendOrThrow({
           from: notificationFrom,
           to: teamNotificationEmail,
-          subject: `New institution request: ${payload.institutionName.replace(/[\r\n]+/g, " ")}`,
+          subject: `${/^\[Demo request\]/.test(payload.message || "") ? "New demo request" : "New institution request"}: ${payload.institutionName.replace(/[\r\n]+/g, " ")}`,
           replyTo: replyToEmail,
           html: `
             <h1>New institution request</h1>
@@ -230,7 +229,6 @@ async function sendInternalInstitutionRequestNotification(payload: {
             <p><strong>Type:</strong> ${escapeHtml(payload.institutionType)}</p>
             <p><strong>Estimated students:</strong> ${escapeHtml(payload.estimatedStudents)}</p>
             <p><strong>Meeting requested:</strong> ${payload.wantsMeeting ? "Yes" : "No"}</p>
-            ${payload.wantsMeeting ? `<p><strong>Scheduling link:</strong> <a href="${calBookingUrl}">${calBookingUrl}</a></p>` : ""}
             <p><strong>Message:</strong> ${escapeHtml(payload.message || "—")}</p>
             <p><strong>Request id:</strong> ${payload.requestId}</p>
             <p><a href="${dashboardUrl}">Review requests</a></p>
@@ -330,8 +328,7 @@ async function sendInstitutionRequestReceivedEmail(input: { email: string; fullN
       subject: `We received your MedLab request for ${input.institutionName.replace(/[\r\n]+/g, " ")}`,
       html: `
         <p>Hello ${escapeHtml(input.fullName)},</p>
-        <p>Thank you for asking about MedLab for ${escapeHtml(input.institutionName)}. A member of our team will reply within one working day.</p>
-        ${input.wantsMeeting ? `<p>If you'd like to pick a time now, you can book a call here: <a href="${calBookingUrl}">${calBookingUrl}</a></p>` : ""}
+        <p>Thank you for asking about MedLab for ${escapeHtml(input.institutionName)}. A member of our team will reply within one working day${input.wantsMeeting ? " with a few times for a 30-minute call" : ""}.</p>
         <p>If you have anything to add, such as the course you have in mind or when your term starts, just reply to this email.</p>
         <p>The MedLab team</p>
       `

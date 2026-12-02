@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { BookDemoButton } from "@/components/BookDemoButton"
 import { SharedNavbar } from "@/components/sections/SharedNavbar"
 import { SharedFooter } from "@/components/sections/SharedFooter"
 import { FadeUp } from "@/components/motion/FadeUp"
 import { InView } from "@/components/motion/InView"
-import { DEMO_BOOKING_URL } from "../lib/runtimeUrls"
 
 export const metadata: Metadata = {
   title: "About MedLab",
@@ -172,7 +172,7 @@ function CTA() {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3" style={{ flexShrink: 0 }}>
-            <Button asChild><Link href={DEMO_BOOKING_URL} target="_blank" rel="noreferrer">Book a demo</Link></Button>
+            <BookDemoButton />
             <Button variant="outline" asChild><Link href="/">For medical schools</Link></Button>
           </div>
         </div>
