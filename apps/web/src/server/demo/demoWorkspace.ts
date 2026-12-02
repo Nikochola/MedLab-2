@@ -49,6 +49,11 @@ const STUDENT_NAMES = [
   "Isabella Costa", "Noah Fischer", "Leila Karimi", "Jonas Weber", "Grace O'Neill", "Arjun Mehta",
 ]
 
+/** The accounts /api/demo/enter can sign in as, besides the administrator. */
+export function demoAccountEmail(as: "educator" | "student") {
+  return as === "educator" ? EDUCATORS[0].email : studentEmail("Chloé Martin")
+}
+
 function studentEmail(name: string) {
   const [first, ...rest] = name.normalize("NFD").replace(/[̀-ͯ']/g, "").toLowerCase().split(" ")
   return `${first[0]}.${rest.join("-")}@${DEMO_EMAIL_DOMAIN}`
@@ -158,7 +163,8 @@ export async function ensureDemoWorkspace(options: { reset?: boolean } = {}) {
 
   // Start from a clean slate for the demo classes (cascades to memberships, assignments and attempts).
   await supabaseAdmin.from("case_attempts").delete().eq("institution_id", institutionId)
-  await supabaseAdmin.from("courses").delete().eq("institution_id", institutionId).neq("code", "DEFAULT")
+  const { error: classDeleteError } = await supabaseAdmin.from("courses").delete().eq("institution_id", institutionId).neq("code", "DEFAULT")
+  if (classDeleteError) throw new Error(`Old demo classes could not be removed: ${classDeleteError.message}`)
   await supabaseAdmin.from("courses").update({ is_archived: true }).eq("institution_id", institutionId).eq("code", "DEFAULT")
 
   const educatorIds: string[] = []
@@ -202,10 +208,12 @@ export async function ensureDemoWorkspace(options: { reset?: boolean } = {}) {
       students.push({ id, ability: 0.45 + random() * 0.5, engagement: 0.35 + random() * 0.65 })
     }
 
-    // One assignment per template week; the plan started 7 weeks ago, so most weeks are past due.
+    // The class follows its semester plan. The second-to-last week is due in three days, so the
+    // educator has a live week to follow, and the final week is still to be assigned.
     const template = SEMESTER_TEMPLATES.find((item) => item.id === demoClass.templateId)!
-    const startDaysAgo = 49
-    for (const week of template.weeks) {
+    await supabaseAdmin.from("courses").update({ curriculum: { planId: template.id, unitIds: [], freePractice: true } }).eq("id", courseId)
+    const startDaysAgo = 7 * (template.weeks.length - 1) - 4
+    for (const week of template.weeks.slice(0, -1)) {
       const dueDaysAgo = startDaysAgo - week.week * 7 + 1
       const { data: assignment, error } = await supabaseAdmin
         .from("case_assignments")
@@ -229,7 +237,7 @@ export async function ensureDemoWorkspace(options: { reset?: boolean } = {}) {
         const isOpen = dueDaysAgo < 0
         let completed = 0
         for (const unitId of week.unitIds) {
-          const attempts = random() < student.engagement * (isOpen ? 0.6 : 1) ? 1 + Math.floor(random() * 3) : 0
+          const attempts = random() < Math.min(1, student.engagement * (isOpen ? 1.15 : 1)) ? 1 + Math.floor(random() * 3) : 0
           for (let attemptIndex = 0; attemptIndex < attempts; attemptIndex++) {
             // Scores improve over the semester and across repeated attempts.
             const progress = week.week / template.weeks.length
@@ -252,7 +260,9 @@ export async function ensureDemoWorkspace(options: { reset?: boolean } = {}) {
           }
           if (attempts > 0) completed++
         }
-        const status = completed === week.unitIds.length ? "COMPLETED" : completed > 0 ? "IN_PROGRESS" : "ASSIGNED"
+        // In the open week some students have opened the case but not finished it.
+        const openedOnly = isOpen && completed === 0 && random() < 0.5
+        const status = completed === week.unitIds.length ? "COMPLETED" : completed > 0 || openedOnly ? "IN_PROGRESS" : "ASSIGNED"
         targets.push({ assignment_id: assignment.id, student_user_id: student.id, status, completed_at: status === "COMPLETED" ? isoDaysAgo(Math.max(0, dueDaysAgo + 1)) : null })
       }
       const { error: targetError } = await supabaseAdmin.from("case_assignment_students").insert(targets)

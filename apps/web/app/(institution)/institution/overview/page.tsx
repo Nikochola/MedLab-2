@@ -3,6 +3,8 @@ import { ArrowRight, BarChart3, ClipboardList, Clock3, GraduationCap, UserRoundC
 
 import { getStarterOverview, requireStarterPortalContext } from "@/server/institution"
 import { listDueSoon } from "@/server/institution/classWork"
+import { getEducatorWeek } from "@/server/institution/educatorHome"
+import { EducatorHome } from "@/components/institution/EducatorHome"
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(value))
@@ -10,10 +12,16 @@ function formatDate(value: string) {
 
 export default async function InstitutionOverviewPage() {
   const { context, sessionWithRole } = await requireStarterPortalContext("/institution/overview")
-  const [overview, dueSoon] = await Promise.all([getStarterOverview(context), listDueSoon(context)])
   const fullName = sessionWithRole.session.user.name?.trim() || ""
   // "Dr. Elena Vasquez" → "Elena"; fall back to the role when no name is set.
   const firstName = fullName.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").split(/\s+/)[0] || (context.membership.role === "INSTITUTION_ADMIN" ? "Administrator" : "Educator")
+
+  // Educators get a home built around their week of teaching, not the institution.
+  if (context.membership.role === "EDUCATOR") {
+    return <EducatorHome firstName={firstName} week={await getEducatorWeek(context)} />
+  }
+
+  const [overview, dueSoon] = await Promise.all([getStarterOverview(context), listDueSoon(context)])
 
   const stats = [
     { label: "Active students", value: overview.studentCount, detail: "Across your visible classes", icon: UsersRound },
@@ -122,7 +130,7 @@ export default async function InstitutionOverviewPage() {
                 <Link key={course.id} href={`/institution/courses/${course.id}`} className="flex items-center justify-between rounded-[10px] border border-[#E3E8F0] bg-white px-3.5 py-3 transition hover:border-[#b9cfff]">
                   <div>
                     <p className="text-sm font-semibold text-[#252521]">{course.name}</p>
-                    <p className="mt-0.5 text-[11px] text-[#8a8881]">{course.studentCount} students · {course.educatorCount} educators</p>
+                    <p className="mt-0.5 text-[11px] text-[#8a8881]">{course.studentCount} {course.studentCount === 1 ? "student" : "students"}, {course.educatorCount} {course.educatorCount === 1 ? "educator" : "educators"}</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-[#77746d]" />
                 </Link>

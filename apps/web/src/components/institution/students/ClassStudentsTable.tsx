@@ -2,6 +2,7 @@
 
 // The student list for one class: search, sort, the educator who follows each student, and remove.
 
+import Link from "next/link"
 import { useMemo, useState } from "react"
 import { CaretDown, CaretUp, MagnifyingGlass, X } from "@phosphor-icons/react"
 
@@ -96,7 +97,7 @@ export function ClassStudentsTable({ courseId, rows, educators, canManage }: {
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F6FA] text-sm font-semibold text-[#4A4A48]">{(row.name || row.email).slice(0, 1).toUpperCase()}</span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#252521]">{row.name || row.email}</p>
+                  <Link href={`/institution/courses/${courseId}/students/${row.userId}`} className="block truncate text-sm font-semibold text-[#252521] hover:text-[#0066FF]">{row.name || row.email}</Link>
                   <p className="truncate text-xs text-[#8a8881]">{row.email}</p>
                 </div>
               </div>

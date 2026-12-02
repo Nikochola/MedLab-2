@@ -22,20 +22,22 @@ import {
 
 
 type Role = "INSTITUTION_ADMIN" | "EDUCATOR"
-type NavEntry = { label: string; href: string; icon: Icon; adminOnly?: boolean; matchPaths?: string[] }
+type NavEntry = { label: string; href: string; icon: Icon; adminOnly?: boolean; matchPaths?: string[]; educatorLabel?: string }
 
 const TEACHING: NavEntry[] = [
-  { label: "Overview", href: "/institution/overview", icon: House },
+  { label: "Overview", href: "/institution/overview", icon: House, educatorLabel: "This week" },
   { label: "Classes", href: "/institution/courses", icon: GraduationCap, matchPaths: ["/institution/courses", "/institution/students"] },
   { label: "Educators", href: "/institution/educators", icon: ChalkboardTeacher, adminOnly: true },
   { label: "Case library", href: "/institution/library", icon: Books },
-  { label: "Analytics", href: "/institution/analytics", icon: ChartBar },
-  { label: "Reports", href: "/institution/reports", icon: FileText },
+  // Educators follow their students from their classes and the home page; institution-wide
+  // analytics and reports are for administrators.
+  { label: "Analytics", href: "/institution/analytics", icon: ChartBar, adminOnly: true },
+  { label: "Reports", href: "/institution/reports", icon: FileText, adminOnly: true },
 ]
 
 const WORKSPACE: NavEntry[] = [
   // Integrations and Enterprise live as tabs inside Settings, so the sidebar fits without scrolling.
-  { label: "Settings", href: "/institution/settings", icon: Gear, matchPaths: ["/institution/settings", "/institution/integrations", "/institution/enterprise"] },
+  { label: "Settings", href: "/institution/settings", icon: Gear, matchPaths: ["/institution/settings", "/institution/integrations", "/institution/enterprise"], educatorLabel: "Account" },
   { label: "Support", href: "/institution/support", icon: Question },
 ]
 
@@ -59,7 +61,9 @@ function NavItem({ item, pathname }: { item: NavEntry; pathname: string }) {
 }
 
 function visible(items: NavEntry[], role: Role) {
-  return items.filter((item) => !item.adminOnly || role === "INSTITUTION_ADMIN")
+  return items
+    .filter((item) => !item.adminOnly || role === "INSTITUTION_ADMIN")
+    .map((item) => (role === "EDUCATOR" && item.educatorLabel ? { ...item, label: item.educatorLabel } : item))
 }
 
 export type InstitutionShellProps = {
