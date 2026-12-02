@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { AuthAccountExistsError, provisionPasswordAuthUser } from "@/server/auth/provision"
+import { studentSignupBlocked } from "@/server/auth/studentSignup"
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
@@ -15,6 +16,9 @@ export async function POST(request: Request) {
   if (password.length < 6) {
     return NextResponse.json({ error: "Password must be at least 6 characters." }, { status: 400 })
   }
+
+  const blocked = await studentSignupBlocked(String(body?.joinCode || ""))
+  if (blocked) return NextResponse.json({ error: blocked, code: "SIGNUP_PAUSED" }, { status: 403 })
 
   try {
     await provisionPasswordAuthUser({ email, password, name, primaryRole: "student" })

@@ -31,6 +31,12 @@ function StudentSignupForm() {
         return next;
     })();
 
+    // Self sign-up is paused: the form only opens for someone joining a class with a code.
+    const joinCode = (() => {
+        try { return new URL(nextPath, "https://medlab.local").searchParams.get("code") || "" } catch { return "" }
+    })();
+    const signupOpen = process.env.NEXT_PUBLIC_STUDENT_SELF_SIGNUP === "open" || Boolean(joinCode);
+
     async function handleGoogleSignUp() {
         setIsGoogleLoading(true);
         const { error } = await supabase.auth.signInWithOAuth({
@@ -76,6 +82,34 @@ function StudentSignupForm() {
         router.refresh();
     }
 
+    if (!signupOpen) {
+        return (
+            <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F8F7F2" }}>
+                <div className="w-full max-w-[400px] text-center">
+                    <div className="flex justify-center mb-10">
+                        <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 22 }} />
+                    </div>
+                    <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#0E0F12" }}>Join through your medical school</h1>
+                    <p className="mt-3 text-sm leading-6" style={{ color: "#6B6A65" }}>
+                        MedLab accounts are created through your school. Open the invitation your school sent you, or join your class with the code your educator gave you.
+                    </p>
+                    <a
+                        href="/join"
+                        className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-[9px] text-sm font-semibold text-white transition-all hover:brightness-110 active:translate-y-[3px] active:shadow-none"
+                        style={{ backgroundColor: "#0066FF", border: "1.5px solid #0047CC", boxShadow: "0 3px 0 #0047CC" }}
+                    >
+                        I have a class code
+                        <ArrowRight className="h-4 w-4" />
+                    </a>
+                    <p className="mt-6 text-sm" style={{ color: "#6B6A65" }}>
+                        Already have an account?{" "}
+                        <a href={`/student/login?next=${encodeURIComponent(nextPath)}`} className="font-medium hover:underline" style={{ color: "#0066FF" }}>Log in</a>
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F8F7F2" }}>
             <div className="w-full max-w-[400px]">
@@ -90,13 +124,14 @@ function StudentSignupForm() {
                         Create your account
                     </h1>
                     <p className="mt-2 text-sm" style={{ color: "#6B6A65" }}>
-                        Start your clinical reasoning journey today.
+                        {joinCode ? "Then we'll add you to your class." : "Start your clinical reasoning journey today."}
                     </p>
                 </div>
 
                 {/* Social sign-in is off: students sign up with email and password. */}
                 {/* Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    <input type="hidden" name="joinCode" value={joinCode} />
                     <div className="space-y-1.5">
                         <label htmlFor="name" className="block text-xs font-medium" style={{ color: "#6B6A65" }}>
                             Full Name

@@ -50,6 +50,15 @@ export async function updateCourseJoinCode(courseId: string, action: "enable" | 
   throw new Error("Could not create a unique join code. Try again.")
 }
 
+/** Whether a code belongs to an open, active class. Used to allow sign-up while self sign-up is paused. */
+export async function isOpenJoinCode(raw: string) {
+  const code = normaliseJoinCode(raw)
+  if (code.length !== 9) return false
+  const { data, error } = await supabaseAdmin.from("courses").select("id, is_archived, join_code_enabled").ilike("join_code", code).maybeSingle()
+  if (error || !data) return false
+  return Boolean(data.join_code_enabled && !data.is_archived)
+}
+
 export type JoinResult = { courseName: string; institutionName: string; alreadyMember: boolean }
 
 /** Add the signed-in person to the class as a student. Never lowers an existing role. */

@@ -270,9 +270,9 @@ export default function LoginForm({
 
                     {isStudent ? (
                         <p className="text-center text-sm" style={{ color: "#6B6A65" }}>
-                            Don&apos;t have an account?{" "}
-                            <a href="/student/signup" className="font-medium hover:underline" style={{ color: "#0066FF" }}>
-                                Sign up
+                            New to MedLab?{" "}
+                            <a href="/join" className="font-medium hover:underline" style={{ color: "#0066FF" }}>
+                                Join your class with a code
                             </a>
                         </p>
                     ) : !onSubdomain ? (

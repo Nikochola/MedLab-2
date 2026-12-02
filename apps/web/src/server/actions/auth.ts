@@ -5,6 +5,7 @@ import { provisionPasswordAuthUser, AuthAccountExistsError } from "@/server/auth
 import { detectInstitutionByEmailDomain } from "@/server/institution/onboarding";
 import { getInviteByToken } from "@/server/institution/invites";
 import { getInstitutionAppOrigin } from "@/lib/runtimeUrls";
+import { studentSignupBlocked } from "@/server/auth/studentSignup";
 
 // ─── Student Signup ─────────────────────────────────────────────────────
 
@@ -20,6 +21,9 @@ export async function signUpStudent(formData: FormData) {
     if (password.length < 6) {
         return { error: "Password must be at least 6 characters." };
     }
+
+    const blocked = await studentSignupBlocked(String(formData.get("joinCode") || ""));
+    if (blocked) return { error: blocked };
 
     try {
         await provisionPasswordAuthUser({
