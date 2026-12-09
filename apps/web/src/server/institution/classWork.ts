@@ -240,3 +240,31 @@ export async function deleteClass(context: InstitutionContext, courseId: string)
   if (error) throw new Error(`Could not delete the class: ${error.message}`)
   return { name: String(course.name) }
 }
+
+/**
+ * Put a member of staff in a class as one of its educators, or take them out. Administrators only.
+ * Taking an educator out also clears the students they followed in that class.
+ */
+export async function setClassEducator(context: InstitutionContext, input: { userId: string; courseId: string; teaches: boolean }) {
+  if (context.membership.role !== "INSTITUTION_ADMIN") throw new Error("Only administrators can change who teaches a class.")
+  await requireCourse(context, input.courseId)
+  const { data: member } = await supabaseAdmin
+    .from("institution_memberships")
+    .select("role")
+    .eq("institution_id", context.institution.id)
+    .eq("user_id", input.userId)
+    .eq("status", "ACTIVE")
+    .maybeSingle()
+  if (!member || (member.role !== "EDUCATOR" && member.role !== "INSTITUTION_ADMIN")) throw new Error("That person isn't on your team.")
+
+  if (input.teaches) {
+    const { error } = await supabaseAdmin
+      .from("course_memberships")
+      .upsert({ course_id: input.courseId, user_id: input.userId, role: "EDUCATOR", status: "ACTIVE" }, { onConflict: "course_id,user_id" })
+    if (error) throw new Error(`Could not add them to the class: ${error.message}`)
+    return
+  }
+  await supabaseAdmin.from("educator_student_assignments").delete().eq("course_id", input.courseId).eq("educator_user_id", input.userId)
+  const { error } = await supabaseAdmin.from("course_memberships").delete().eq("course_id", input.courseId).eq("user_id", input.userId).eq("role", "EDUCATOR")
+  if (error) throw new Error(`Could not remove them from the class: ${error.message}`)
+}

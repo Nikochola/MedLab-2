@@ -1,5 +1,6 @@
 import { ToastNotice } from "@/components/ui/toast-notice"
 import { FormSelect } from "@/components/ui/form-controls"
+import { setClassEducator } from "@/server/institution/classWork"
 import { InviteEducatorDialog } from "@/components/institution/InviteEducatorDialog"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -68,6 +69,23 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     redirect(`/institution/educators?status=${status}`)
   }
 
+  async function classAction(formData: FormData) {
+    "use server"
+    const { context: actionContext } = await requireStarterPortalContext("/institution/educators")
+    const teaches = formData.get("teaches") === "1"
+    const courseId = String(formData.get("course_id") || "")
+    if (!courseId) redirect("/institution/educators")
+    let status = teaches ? "class-added" : "class-removed"
+    try {
+      await setClassEducator(actionContext, { userId: String(formData.get("user_id") || ""), courseId, teaches })
+    } catch {
+      status = "class-failed"
+    }
+    revalidatePath("/institution/educators")
+    revalidatePath(`/institution/courses/${courseId}`, "layout")
+    redirect(`/institution/educators?status=${status}`)
+  }
+
   async function resendAction(formData: FormData) {
     "use server"
     const { context: actionContext } = await requireStarterPortalContext("/institution/educators")
@@ -92,7 +110,10 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     "made-admin": "They're now a co-administrator.",
     "made-educator": "They're now an educator.",
     "last-admin": "Your institution needs at least one administrator. Make someone else an administrator first.",
-    "role-failed": "The role couldn't be changed. Try again."
+    "role-failed": "The role couldn't be changed. Try again.",
+    "class-added": "Added to the class.",
+    "class-removed": "Removed from the class.",
+    "class-failed": "That class change didn't go through. Try again."
   }
 
   const formatDate = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
@@ -136,10 +157,34 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
                         <p className="truncate text-xs text-[#8a8881]">{member.email}</p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {member.courses.length ? member.courses.map((course) => (
-                        <a key={course.id} href={`/institution/courses/${course.id}`} className="rounded-full bg-[#F4F6FA] px-2.5 py-1 text-xs font-medium text-[#4A4A48] hover:bg-[#EEF3FF] hover:text-[#0047CC]">{course.name}</a>
-                      )) : <span className="text-xs text-[#8a8881]">{member.role === "INSTITUTION_ADMIN" ? "Not teaching a class" : "No classes yet"}</span>}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {member.courses.map((course) => (
+                        <span key={course.id} className="inline-flex items-center rounded-full bg-[#F4F6FA] text-xs font-medium text-[#4A4A48]">
+                          <a href={`/institution/courses/${course.id}`} className="py-1 pl-2.5 pr-1 hover:text-[#0047CC]">{course.name}</a>
+                          <form action={classAction}>
+                            <input type="hidden" name="user_id" value={member.userId} />
+                            <input type="hidden" name="course_id" value={course.id} />
+                            <input type="hidden" name="teaches" value="0" />
+                            <button aria-label={`Remove ${member.name || member.email} from ${course.name}`} title="Remove from class" className="mr-1 flex h-5 w-5 items-center justify-center rounded-full text-[#9B9A94] hover:bg-[#FDF0F0] hover:text-[#B42318]">
+                              <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M1 1l6 6M7 1L1 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                            </button>
+                          </form>
+                        </span>
+                      ))}
+                      {!member.courses.length ? <span className="text-xs text-[#8a8881]">{member.role === "INSTITUTION_ADMIN" ? "Not teaching a class" : "No classes yet"}</span> : null}
+                      {courseOptions.some((course) => !member.courses.some((taught) => taught.id === course.id)) ? (
+                        <form action={classAction} className="w-full max-w-[220px]">
+                          <input type="hidden" name="user_id" value={member.userId} />
+                          <input type="hidden" name="teaches" value="1" />
+                          <FormSelect
+                            name="course_id"
+                            submitOnChange
+                            placeholder="Add to class"
+                            ariaLabel={`Add ${member.name || member.email} to a class`}
+                            options={courseOptions.filter((course) => !member.courses.some((taught) => taught.id === course.id)).map((course) => ({ value: course.id, label: course.name }))}
+                          />
+                        </form>
+                      ) : null}
                     </div>
                     <p className="text-sm tabular-nums text-[#4A4A48] md:text-right">{member.assignedStudentCount}</p>
                     <div>

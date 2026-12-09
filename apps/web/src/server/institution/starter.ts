@@ -5,6 +5,7 @@ import { ALL_TRACKS, CATALOG_BY_ID } from "@/lib/tracks/trackData"
 import { hasEnterpriseAccess, listPublishedEnterpriseCases } from "@/server/institution/enterprise"
 import { INVITE_TTL_MS } from "@/server/institution/members"
 import { sendInviteEmail } from "@/server/institution/email"
+import { institutionPortalOrigin } from "@/lib/institutionDomains"
 import { supabaseAdmin } from "@/server/supabaseAdmin"
 
 import type { InstitutionContext, InstitutionRole } from "@/server/institution/types"
@@ -680,7 +681,8 @@ export async function resendInstitutionInvite(context: InstitutionContext, invit
     token,
     role: invite.role as "INSTITUTION_ADMIN" | "EDUCATOR" | "STUDENT",
     institutionName,
-    courseName
+    courseName,
+    portalOrigin: institutionPortalOrigin(context.institution)
   })
 
   const { error: updateError } = await supabaseAdmin

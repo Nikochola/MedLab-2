@@ -39,8 +39,10 @@ export async function sendInviteEmail(input: {
   role: "INSTITUTION_ADMIN" | "EDUCATOR" | "STUDENT"
   institutionName: string
   courseName?: string | null
+  /** The institution's own subdomain on Growth and Enterprise; the link goes there instead of the main app. */
+  portalOrigin?: string | null
 }) {
-  const inviteUrl = buildInstitutionUrl(`/invite/${input.token}`)
+  const inviteUrl = input.portalOrigin ? `${input.portalOrigin}/invite/${input.token}` : buildInstitutionUrl(`/invite/${input.token}`)
 
   if (!resend || !inviteFrom) {
     return {

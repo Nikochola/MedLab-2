@@ -3,6 +3,7 @@ import crypto from "crypto"
 import { parse } from "csv-parse/sync"
 
 import { sendInviteEmail } from "@/server/institution/email"
+import { institutionPortalOrigin } from "@/lib/institutionDomains"
 import { supabaseAdmin } from "@/server/supabaseAdmin"
 
 import type { InviteInputRow, InviteSummary, MemberRow } from "@/server/institution/types"
@@ -238,14 +239,15 @@ export async function inviteMembers(input: {
 
   const { data: institution, error: institutionError } = await supabaseAdmin
     .from("institutions")
-    .select("name")
+    .select("name,slug,billing_plan,subdomain_enabled")
     .eq("id", input.institutionId)
     .maybeSingle()
 
   if (institutionError || !institution) {
     throw new Error(`Failed to load institution for invites: ${institutionError?.message || "Not found"}`)
   }
-  const typedInstitution = institution as { name: string }
+  const typedInstitution = institution as { name: string; slug: string | null; billing_plan: string | null; subdomain_enabled: boolean | null }
+  const portalOrigin = institutionPortalOrigin(typedInstitution)
 
   let courseName: string | null = null
   if (input.courseId) {
@@ -395,7 +397,8 @@ export async function inviteMembers(input: {
       token,
       role: input.role,
       institutionName: typedInstitution.name,
-      courseName
+      courseName,
+      portalOrigin
     })
 
     if (!emailResult.sent) {
