@@ -37,6 +37,8 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
   const educators = team.filter((member) => member.role === "EDUCATOR")
   const admins = team.filter((member) => member.role === "INSTITUTION_ADMIN")
   const pendingInvites = invites.filter((invite) => invite.role === "EDUCATOR")
+  // The big "invite your first educator" panel only for a team of one; otherwise the header button.
+  const showEmptyState = !educators.length && !pendingInvites.length && admins.length <= 1
 
   async function inviteEducatorAction(formData: FormData) {
     "use server"
@@ -130,12 +132,12 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
             {pendingInvites.length ? `, ${pendingInvites.length} invited` : ""}
           </p>
         </div>
-        {educators.length || pendingInvites.length ? <InviteEducatorDialog action={inviteEducatorAction} courses={courseOptions} /> : null}
+        {showEmptyState ? null : <InviteEducatorDialog action={inviteEducatorAction} courses={courseOptions} />}
       </header>
 
       {searchParams?.status && statusCopy[searchParams.status] ? <ToastNotice message={statusCopy[searchParams.status]} tone={/not|fail|error|last-admin/i.test(searchParams.status) ? "error" : "success"} /> : null}
 
-      {!educators.length && !pendingInvites.length && admins.length <= 1 ? (
+      {showEmptyState ? (
         <section className="rounded-[20px] bg-[#F4F6FA] px-6 py-16 text-center">
           <h2 className="text-lg font-semibold text-[#0E0F12]">Invite the people who teach with you</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B6A65]">Educators assign units to their classes, see each student&apos;s attempts, and export reports. They never see other educators&apos; classes unless you add them.</p>
