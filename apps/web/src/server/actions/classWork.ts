@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 
 import { applySemesterTemplate, archiveStarterAssignment, createStarterAssignment, requireStarterPortalContext } from "@/server/institution"
-import { editClassCurriculum, isClassEducator, setClassCurriculum, teachClass, updateAssignmentDeadline } from "@/server/institution/classWork"
+import { deleteClass, editClassCurriculum, isClassEducator, setClassCurriculum, teachClass, updateAssignmentDeadline } from "@/server/institution/classWork"
 
 export type FormResult = { ok: boolean; message?: string } | null
 
@@ -111,4 +111,17 @@ export async function setFreePracticeAction(formData: FormData) {
   if (ctx.membership.role !== "INSTITUTION_ADMIN") throw new Error("Only administrators can change this.")
   await editClassCurriculum(ctx, courseId, { op: "freePractice", value: formData.get("value") === "on" })
   refresh(courseId)
+}
+
+export async function deleteClassAction(_previous: FormResult, formData: FormData): Promise<FormResult> {
+  const courseId = String(formData.get("course_id") || "")
+  const ctx = await context(courseId)
+  try {
+    await deleteClass(ctx, courseId)
+  } catch (error) {
+    return { ok: false, message: error instanceof Error ? error.message : "The class couldn't be deleted." }
+  }
+  revalidatePath("/institution/courses")
+  revalidatePath("/institution/overview")
+  redirect("/institution/courses?status=deleted")
 }

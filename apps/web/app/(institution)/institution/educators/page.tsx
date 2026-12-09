@@ -1,4 +1,5 @@
 import { ToastNotice } from "@/components/ui/toast-notice"
+import { FormSelect } from "@/components/ui/form-controls"
 import { InviteEducatorDialog } from "@/components/institution/InviteEducatorDialog"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
@@ -7,9 +8,10 @@ import {
   inviteMembers,
   listPendingInstitutionInvites,
   listStarterCourses,
+  listInstitutionStaff,
   listStarterPeople,
-  listUnplacedEducators,
   requireStarterPortalContext,
+  setStaffRole,
   resendInstitutionInvite,
   revokeInstitutionInvite
 } from "@/server/institution"
@@ -18,15 +20,20 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
   const { context } = await requireStarterPortalContext("/institution/educators")
   if (context.membership.role !== "INSTITUTION_ADMIN") redirect("/institution/overview")
 
-  const [courses, people, invites] = await Promise.all([
+  const [courses, people, invites, staff] = await Promise.all([
     listStarterCourses(context),
     listStarterPeople(context),
-    listPendingInstitutionInvites(context)
+    listPendingInstitutionInvites(context),
+    listInstitutionStaff(context)
   ])
-  const inClasses = people.filter((person) => person.role === "EDUCATOR")
-  // Educators invited without a class (for example during setup) belong to the institution too.
-  const unplaced = await listUnplacedEducators(context, new Set(inClasses.map((person) => person.userId)))
-  const educators = [...inClasses, ...unplaced]
+  // Everyone on the team by their institution role, with the classes they teach (from class memberships).
+  const byUser = new Map(people.map((person) => [person.userId, person]))
+  const team = staff.map((member) => {
+    const person = byUser.get(member.userId)
+    return { ...member, courses: person?.role === "EDUCATOR" ? person.courses : [], assignedStudentCount: person?.assignedStudentCount || 0 }
+  })
+  const educators = team.filter((member) => member.role === "EDUCATOR")
+  const admins = team.filter((member) => member.role === "INSTITUTION_ADMIN")
   const pendingInvites = invites.filter((invite) => invite.role === "EDUCATOR")
 
   async function inviteEducatorAction(formData: FormData) {
@@ -45,6 +52,20 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     })
     revalidatePath("/institution/educators")
     redirect(`/institution/educators?status=${summary.invited_count ? "invited" : "not-sent"}`)
+  }
+
+  async function setRoleAction(formData: FormData) {
+    "use server"
+    const { context: actionContext } = await requireStarterPortalContext("/institution/educators")
+    const role = String(formData.get("role") || "") as "INSTITUTION_ADMIN" | "EDUCATOR"
+    let status = role === "INSTITUTION_ADMIN" ? "made-admin" : "made-educator"
+    try {
+      await setStaffRole(actionContext, String(formData.get("user_id") || ""), role)
+    } catch (error) {
+      status = /at least one administrator/.test(error instanceof Error ? error.message : "") ? "last-admin" : "role-failed"
+    }
+    revalidatePath("/institution/educators")
+    redirect(`/institution/educators?status=${status}`)
   }
 
   async function resendAction(formData: FormData) {
@@ -67,7 +88,11 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     invited: "Educator invitation sent.",
     "not-sent": "The invitation was not sent. Check for an existing invite or email delivery error.",
     resent: "A new invitation link was sent.",
-    revoked: "Invitation cancelled."
+    revoked: "Invitation cancelled.",
+    "made-admin": "They're now a co-administrator.",
+    "made-educator": "They're now an educator.",
+    "last-admin": "Your institution needs at least one administrator. Make someone else an administrator first.",
+    "role-failed": "The role couldn't be changed. Try again."
   }
 
   const formatDate = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
@@ -79,16 +104,16 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
         <div>
           <h1 className="institution-title">Educators</h1>
           <p className="mt-1 text-sm text-[#77746d]">
-            {educators.length} {educators.length === 1 ? "educator" : "educators"}
+            {admins.length} {admins.length === 1 ? "administrator" : "administrators"}, {educators.length} {educators.length === 1 ? "educator" : "educators"}
             {pendingInvites.length ? `, ${pendingInvites.length} invited` : ""}
           </p>
         </div>
         {educators.length || pendingInvites.length ? <InviteEducatorDialog action={inviteEducatorAction} courses={courseOptions} /> : null}
       </header>
 
-      {searchParams?.status && statusCopy[searchParams.status] ? <ToastNotice message={statusCopy[searchParams.status]} tone={/not|fail|error/i.test(searchParams.status) ? "error" : "success"} /> : null}
+      {searchParams?.status && statusCopy[searchParams.status] ? <ToastNotice message={statusCopy[searchParams.status]} tone={/not|fail|error|last-admin/i.test(searchParams.status) ? "error" : "success"} /> : null}
 
-      {!educators.length && !pendingInvites.length ? (
+      {!educators.length && !pendingInvites.length && admins.length <= 1 ? (
         <section className="rounded-[20px] bg-[#F4F6FA] px-6 py-16 text-center">
           <h2 className="text-lg font-semibold text-[#0E0F12]">Invite the people who teach with you</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6B6A65]">Educators assign units to their classes, see each student&apos;s attempts, and export reports. They never see other educators&apos; classes unless you add them.</p>
@@ -96,32 +121,49 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
         </section>
       ) : (
         <div className="space-y-8">
-          {educators.length ? (
-            <section aria-label="Educators" className="overflow-hidden rounded-[16px] border-[1.5px] border-[#E8E6DF]">
-              <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_140px] gap-4 border-b border-[#EFEDE7] bg-[#FAFAF9] px-5 py-2.5 text-xs font-medium text-[#8a8881] md:grid">
-                <span>Educator</span><span>Classes</span><span className="text-right">Students they follow</span>
+          {team.length ? (
+            <section aria-label="Your team" className="overflow-hidden rounded-[16px] border-[1.5px] border-[#E8E6DF]">
+              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_180px] gap-4 border-b border-[#EFEDE7] bg-[#FAFAF9] px-5 py-2.5 text-xs font-medium text-[#8a8881] md:grid">
+                <span>Person</span><span>Classes</span><span className="text-right">Students they follow</span><span>Role</span>
               </div>
               <ul className="divide-y divide-[#EFEDE7]">
-                {educators.map((educator) => (
-                  <li key={educator.userId} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_140px] md:items-center md:gap-4">
+                {[...admins, ...educators].map((member) => (
+                  <li key={member.userId} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_180px] md:items-center md:gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-semibold text-[#0047CC]">{(educator.name || educator.email).slice(0, 1).toUpperCase()}</span>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-semibold text-[#0047CC]">{(member.name || member.email).replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").slice(0, 1).toUpperCase()}</span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#252521]">{educator.name || educator.email}</p>
-                        <p className="truncate text-xs text-[#8a8881]">{educator.email}</p>
+                        <p className="truncate text-sm font-semibold text-[#252521]">{member.name || member.email}{member.isYou ? <span className="ml-1.5 font-normal text-[#8a8881]">(you)</span> : null}</p>
+                        <p className="truncate text-xs text-[#8a8881]">{member.email}</p>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {educator.courses.length ? educator.courses.map((course) => (
+                      {member.courses.length ? member.courses.map((course) => (
                         <a key={course.id} href={`/institution/courses/${course.id}`} className="rounded-full bg-[#F4F6FA] px-2.5 py-1 text-xs font-medium text-[#4A4A48] hover:bg-[#EEF3FF] hover:text-[#0047CC]">{course.name}</a>
-                      )) : <span className="text-xs text-[#8a8881]">No classes yet</span>}
+                      )) : <span className="text-xs text-[#8a8881]">{member.role === "INSTITUTION_ADMIN" ? "Not teaching a class" : "No classes yet"}</span>}
                     </div>
-                    <p className="text-sm tabular-nums text-[#4A4A48] md:text-right">{educator.assignedStudentCount}</p>
+                    <p className="text-sm tabular-nums text-[#4A4A48] md:text-right">{member.assignedStudentCount}</p>
+                    <div>
+                      {member.isYou ? (
+                        <span className="text-sm text-[#4A4A48]">Administrator</span>
+                      ) : (
+                        <form action={setRoleAction}>
+                          <input type="hidden" name="user_id" value={member.userId} />
+                          <FormSelect
+                            name="role"
+                            submitOnChange
+                            ariaLabel={`Role for ${member.name || member.email}`}
+                            defaultValue={member.role}
+                            options={[{ value: "INSTITUTION_ADMIN", label: "Administrator" }, { value: "EDUCATOR", label: "Educator" }]}
+                          />
+                        </form>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
             </section>
           ) : null}
+          <p className="-mt-4 text-xs leading-5 text-[#8a8881]">Administrators manage the whole institution: classes, curriculum, people, reports and settings. Educators see only the classes they teach. An administrator can also teach a class from its Assignments tab.</p>
 
           {pendingInvites.length ? (
             <section aria-labelledby="pending-heading">

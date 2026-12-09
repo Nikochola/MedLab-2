@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 
 import { getStarterAnalytics, listStarterAssignments, requireStarterPortalContext } from "@/server/institution"
+import { DeleteClass } from "@/components/institution/classwork/DeleteClass"
+import { supabaseAdmin } from "@/server/supabaseAdmin"
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(value))
@@ -17,6 +19,10 @@ export default async function ClassOverviewPage({ params }: { params: { courseId
   ])
   const course = analytics.courses[0]
   if (!course) notFound()
+
+  // Administrators can delete a class, except the institution's default one.
+  const { data: courseRow } = await supabaseAdmin.from("courses").select("code").eq("id", course.id).maybeSingle()
+  const canDelete = context.membership.role === "INSTITUTION_ADMIN" && courseRow?.code !== "DEFAULT"
 
   const assignments = allAssignments.filter((assignment) => assignment.courseId === course.id && assignment.status !== "ARCHIVED")
   const scored = analytics.students.filter((student) => student.averageScore !== null)
@@ -108,6 +114,8 @@ export default async function ClassOverviewPage({ params }: { params: { courseId
           </div>
         </div>
       </section>
+
+      {canDelete ? <DeleteClass courseId={course.id} courseName={course.name} studentCount={course.studentCount} attemptCount={analytics.attempts.length} /> : null}
     </div>
   )
 }

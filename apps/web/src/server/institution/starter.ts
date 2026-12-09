@@ -363,39 +363,61 @@ export async function listStarterPeople(context: InstitutionContext): Promise<St
   })
 }
 
-/**
- * Educators of the institution who are not in any class yet, such as those invited during setup.
- * listStarterPeople only sees people through class memberships, so it misses them.
- */
-export async function listUnplacedEducators(context: InstitutionContext, placedUserIds: Set<string>): Promise<StarterPerson[]> {
+export type StaffMember = {
+  userId: string
+  email: string
+  name: string | null
+  role: StaffRole
+  isYou: boolean
+}
+
+/** Everyone who runs or teaches at the institution: administrators and educators, by their institution role. */
+export async function listInstitutionStaff(context: InstitutionContext): Promise<StaffMember[]> {
   const { data: memberships, error } = await supabaseAdmin
     .from("institution_memberships")
-    .select("user_id,created_at")
+    .select("user_id,role,created_at")
     .eq("institution_id", context.institution.id)
-    .eq("role", "EDUCATOR")
+    .in("role", ["INSTITUTION_ADMIN", "EDUCATOR"])
     .eq("status", "ACTIVE")
-  if (error) throw new Error(`Failed to load educators: ${error.message}`)
-  const missing = (memberships || []).filter((row) => !placedUserIds.has(String(row.user_id)))
-  if (!missing.length) return []
-  const { data: profiles, error: profileError } = await supabaseAdmin
-    .from("profiles")
-    .select("id,email,full_name")
-    .in("id", missing.map((row) => String(row.user_id)))
+    .order("created_at", { ascending: true })
+  if (error) throw new Error(`Failed to load the team: ${error.message}`)
+  const ids = (memberships || []).map((row) => String(row.user_id))
+  if (!ids.length) return []
+  const { data: profiles, error: profileError } = await supabaseAdmin.from("profiles").select("id,email,full_name").in("id", ids)
   if (profileError) throw new Error(`Failed to load profiles: ${profileError.message}`)
   const profileMap = new Map((profiles || []).map((profile) => [String(profile.id), profile]))
-  return missing.map((row) => {
+  return (memberships || []).map((row) => {
     const profile = profileMap.get(String(row.user_id))
     return {
       userId: String(row.user_id),
       email: profile?.email ? String(profile.email) : "",
       name: profile?.full_name ? String(profile.full_name) : null,
-      role: "EDUCATOR" as const,
-      joinedAt: String(row.created_at || new Date(0).toISOString()),
-      courses: [],
-      educatorAssignments: [],
-      assignedStudentCount: 0,
+      role: row.role as StaffRole,
+      isYou: String(row.user_id) === context.membership.user_id,
     }
   })
+}
+
+/**
+ * Make an educator a co-administrator, or an administrator an educator. Only administrators can
+ * do this, and the institution always keeps at least one administrator.
+ */
+export async function setStaffRole(context: InstitutionContext, userId: string, role: StaffRole) {
+  if (context.membership.role !== "INSTITUTION_ADMIN") throw new Error("Only administrators can change roles.")
+  if (role !== "INSTITUTION_ADMIN" && role !== "EDUCATOR") throw new Error("Choose Administrator or Educator.")
+  const staff = await listInstitutionStaff(context)
+  const target = staff.find((member) => member.userId === userId)
+  if (!target) throw new Error("That person isn't on your team.")
+  if (target.role === role) return
+  if (target.role === "INSTITUTION_ADMIN" && staff.filter((member) => member.role === "INSTITUTION_ADMIN").length <= 1) {
+    throw new Error("Your institution needs at least one administrator. Make someone else an administrator first.")
+  }
+  const { error } = await supabaseAdmin
+    .from("institution_memberships")
+    .update({ role })
+    .eq("institution_id", context.institution.id)
+    .eq("user_id", userId)
+  if (error) throw new Error(`Could not change the role: ${error.message}`)
 }
 
 export async function setStudentEducator(input: {

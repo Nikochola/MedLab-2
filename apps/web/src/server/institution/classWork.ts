@@ -223,3 +223,20 @@ export async function getStudentPracticeScope(userId: string): Promise<{ restric
   }
   return { restricted: true, unitIds: allowed }
 }
+
+/**
+ * Delete a class for good: its assignments, memberships, invitations and every attempt recorded in it.
+ * Students and educators keep their accounts. The institution's default class can't be deleted.
+ */
+export async function deleteClass(context: InstitutionContext, courseId: string) {
+  if (context.membership.role !== "INSTITUTION_ADMIN") throw new Error("Only administrators can delete a class.")
+  const course = await requireCourse(context, courseId)
+  const { data: row } = await supabaseAdmin.from("courses").select("code").eq("id", courseId).maybeSingle()
+  if (row?.code === "DEFAULT") throw new Error("The General class can't be deleted.")
+  // Attempts are the one table that doesn't cascade from a class.
+  const { error: attemptsError } = await supabaseAdmin.from("case_attempts").delete().eq("course_id", courseId)
+  if (attemptsError) throw new Error(`Could not remove the class's attempts: ${attemptsError.message}`)
+  const { error } = await supabaseAdmin.from("courses").delete().eq("id", courseId)
+  if (error) throw new Error(`Could not delete the class: ${error.message}`)
+  return { name: String(course.name) }
+}

@@ -55,6 +55,7 @@ export default async function InstitutionCoursesPage({ searchParams }: { searchP
       </header>
 
       {searchParams?.status === "created" ? <ToastNotice message="Class created." /> : null}
+      {searchParams?.status === "deleted" ? <ToastNotice message="Class deleted." /> : null}
 
       <section>
         <div className="grid content-start gap-4 md:grid-cols-2 xl:grid-cols-3">
