@@ -8,6 +8,7 @@ import {
   listPendingInstitutionInvites,
   listStarterCourses,
   listStarterPeople,
+  listUnplacedEducators,
   requireStarterPortalContext,
   resendInstitutionInvite,
   revokeInstitutionInvite
@@ -22,7 +23,10 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     listStarterPeople(context),
     listPendingInstitutionInvites(context)
   ])
-  const educators = people.filter((person) => person.role === "EDUCATOR")
+  const inClasses = people.filter((person) => person.role === "EDUCATOR")
+  // Educators invited without a class (for example during setup) belong to the institution too.
+  const unplaced = await listUnplacedEducators(context, new Set(inClasses.map((person) => person.userId)))
+  const educators = [...inClasses, ...unplaced]
   const pendingInvites = invites.filter((invite) => invite.role === "EDUCATOR")
 
   async function inviteEducatorAction(formData: FormData) {

@@ -363,6 +363,41 @@ export async function listStarterPeople(context: InstitutionContext): Promise<St
   })
 }
 
+/**
+ * Educators of the institution who are not in any class yet, such as those invited during setup.
+ * listStarterPeople only sees people through class memberships, so it misses them.
+ */
+export async function listUnplacedEducators(context: InstitutionContext, placedUserIds: Set<string>): Promise<StarterPerson[]> {
+  const { data: memberships, error } = await supabaseAdmin
+    .from("institution_memberships")
+    .select("user_id,created_at")
+    .eq("institution_id", context.institution.id)
+    .eq("role", "EDUCATOR")
+    .eq("status", "ACTIVE")
+  if (error) throw new Error(`Failed to load educators: ${error.message}`)
+  const missing = (memberships || []).filter((row) => !placedUserIds.has(String(row.user_id)))
+  if (!missing.length) return []
+  const { data: profiles, error: profileError } = await supabaseAdmin
+    .from("profiles")
+    .select("id,email,full_name")
+    .in("id", missing.map((row) => String(row.user_id)))
+  if (profileError) throw new Error(`Failed to load profiles: ${profileError.message}`)
+  const profileMap = new Map((profiles || []).map((profile) => [String(profile.id), profile]))
+  return missing.map((row) => {
+    const profile = profileMap.get(String(row.user_id))
+    return {
+      userId: String(row.user_id),
+      email: profile?.email ? String(profile.email) : "",
+      name: profile?.full_name ? String(profile.full_name) : null,
+      role: "EDUCATOR" as const,
+      joinedAt: String(row.created_at || new Date(0).toISOString()),
+      courses: [],
+      educatorAssignments: [],
+      assignedStudentCount: 0,
+    }
+  })
+}
+
 export async function setStudentEducator(input: {
   context: InstitutionContext
   courseId: string
