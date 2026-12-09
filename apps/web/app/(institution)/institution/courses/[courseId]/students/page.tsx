@@ -33,6 +33,7 @@ export default async function ClassStudentsPage({ params }: { params: { courseId
       return {
         userId: person.userId,
         name: person.name,
+        avatarUrl: person.avatarUrl,
         email: person.email,
         averageScore: stat?.averageScore ?? null,
         attempts: stat?.attempts ?? 0,

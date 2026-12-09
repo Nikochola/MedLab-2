@@ -8,6 +8,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { GettingStartedPopup } from "@/components/institution/GettingStartedPopup"
+import { UserAvatar } from "@/components/ui/user-avatar"
 import {
   Books,
   ChalkboardTeacher,
@@ -71,6 +72,8 @@ export type InstitutionShellProps = {
   institutionName: string
   /** The institution's own logo, from setup or Settings. Shown beside the MedLab logo. */
   institutionLogoUrl?: string | null
+  /** The signed-in person, shown at the foot of the sidebar with their photo. */
+  user?: { name: string; avatarUrl: string | null }
   role: Role
   brandName?: string | null
   brandLogoUrl?: string | null
@@ -112,7 +115,17 @@ export function InstitutionShell(props: InstitutionShellProps) {
             {teaching.map((item) => <NavItem key={item.href} item={item} pathname={pathname} />)}
             <div className="mx-4 my-2 h-px shrink-0 bg-[#EFEDE7]" />
             {workspace.map((item) => <NavItem key={item.href} item={item} pathname={pathname} />)}
-            <p className="mt-auto truncate px-3.5 pt-4 text-[12px] text-[#9B9A94]" title={props.institutionName}>{props.institutionName}</p>
+            {props.user ? (
+              <Link href="/institution/settings" className="mt-auto flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 transition-colors hover:bg-[#F5F5F3]" title="Your account">
+                <UserAvatar url={props.user.avatarUrl} name={props.user.name} size={32} />
+                <span className="min-w-0">
+                  <span className="block truncate text-[13px] font-semibold text-[#0E0F12]">{props.user.name}</span>
+                  <span className="block truncate text-[12px] text-[#9B9A94]">{props.institutionName}</span>
+                </span>
+              </Link>
+            ) : (
+              <p className="mt-auto truncate px-3.5 pt-4 text-[12px] text-[#9B9A94]" title={props.institutionName}>{props.institutionName}</p>
+            )}
           </nav>
         </aside>
 

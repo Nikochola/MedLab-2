@@ -25,6 +25,7 @@ export type StarterPerson = {
   userId: string
   email: string
   name: string | null
+  avatarUrl: string | null
   role: "EDUCATOR" | "STUDENT"
   joinedAt: string
   courses: Array<{ id: string; name: string }>
@@ -309,7 +310,7 @@ export async function listStarterPeople(context: InstitutionContext): Promise<St
   if (!userIds.length) return []
 
   const [{ data: profiles, error: profileError }, { data: ownerships, error: ownershipError }] = await Promise.all([
-    supabaseAdmin.from("profiles").select("id,email,full_name").in("id", userIds),
+    supabaseAdmin.from("profiles").select("id,email,full_name,avatar_url").in("id", userIds),
     supabaseAdmin
       .from("educator_student_assignments")
       .select("course_id,educator_user_id,student_user_id")
@@ -339,6 +340,7 @@ export async function listStarterPeople(context: InstitutionContext): Promise<St
       userId,
       email: profile?.email ? String(profile.email) : "",
       name: profile?.full_name ? String(profile.full_name) : null,
+      avatarUrl: (profile as { avatar_url?: string | null } | undefined)?.avatar_url ? String((profile as { avatar_url?: string | null }).avatar_url) : null,
       role,
       joinedAt: String(memberships[0]?.created_at || new Date(0).toISOString()),
       courses: memberships.map((membership) => ({
@@ -368,6 +370,7 @@ export type StaffMember = {
   userId: string
   email: string
   name: string | null
+  avatarUrl: string | null
   role: StaffRole
   isYou: boolean
 }
@@ -384,7 +387,7 @@ export async function listInstitutionStaff(context: InstitutionContext): Promise
   if (error) throw new Error(`Failed to load the team: ${error.message}`)
   const ids = (memberships || []).map((row) => String(row.user_id))
   if (!ids.length) return []
-  const { data: profiles, error: profileError } = await supabaseAdmin.from("profiles").select("id,email,full_name").in("id", ids)
+  const { data: profiles, error: profileError } = await supabaseAdmin.from("profiles").select("id,email,full_name,avatar_url").in("id", ids)
   if (profileError) throw new Error(`Failed to load profiles: ${profileError.message}`)
   const profileMap = new Map((profiles || []).map((profile) => [String(profile.id), profile]))
   return (memberships || []).map((row) => {
@@ -393,6 +396,7 @@ export async function listInstitutionStaff(context: InstitutionContext): Promise
       userId: String(row.user_id),
       email: profile?.email ? String(profile.email) : "",
       name: profile?.full_name ? String(profile.full_name) : null,
+      avatarUrl: profile?.avatar_url ? String(profile.avatar_url) : null,
       role: row.role as StaffRole,
       isYou: String(row.user_id) === context.membership.user_id,
     }

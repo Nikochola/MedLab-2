@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Building2, ExternalLink, Globe2, Save, ShieldCheck } from "lucide-react"
 
 import { SignOutButton } from "@/components/auth/SignOutButton"
+import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor"
 import { getSessionWithRole } from "@/server/auth/session"
 import { checkInstitutionWorkspaceSlugAvailability, getGrowthWorkspace, requireInstitutionRole } from "@/server/institution"
 import { supabaseAdmin } from "@/server/supabaseAdmin"
@@ -21,17 +22,22 @@ export default async function InstitutionSettingsPage({ searchParams }: { search
   const isAdmin = context.membership.role === "INSTITUTION_ADMIN"
   const growth = await getGrowthWorkspace(context)
   const accountName = sessionWithRole.session.user.name || sessionWithRole.session.user.email
+  const { data: ownProfile } = await supabaseAdmin.from("profiles").select("avatar_url").eq("id", sessionWithRole.session.user.id).maybeSingle()
+  const profilePhoto = ownProfile?.avatar_url ? String(ownProfile.avatar_url) : null
   const account = (
     <section className="institution-panel mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-bold text-[#0066FF]">{(accountName || "?").replace(/^(dr|prof)\.?\s+/i, "").slice(0, 1).toUpperCase()}</div>
+        <ProfilePhotoEditor name={accountName} url={profilePhoto} size={56} showButtons={false} />
         <div className="min-w-0">
           <p className="text-[11px] font-semibold text-[#9B9A94]">Your account</p>
           <p className="truncate text-[15px] font-semibold text-[#0E0F12]">{accountName}</p>
           <p className="truncate text-[13px] text-[#6B6A65]">{sessionWithRole.session.user.email} · {isAdmin ? "Administrator" : "Educator"} at {context.institution.name}</p>
         </div>
       </div>
-      <SignOutButton />
+      <div className="flex flex-wrap items-center gap-3">
+        <ProfilePhotoEditor hideAvatar name={accountName} url={profilePhoto} />
+        <SignOutButton />
+      </div>
     </section>
   )
 

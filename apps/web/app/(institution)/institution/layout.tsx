@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { InstitutionShell } from "@/components/institution/InstitutionShell"
 import { getCurrentInstitutionForUser } from "@/server/institution"
 import { getInstitutionBranding } from "@/server/institution/enterprise"
+import { supabaseAdmin } from "@/server/supabaseAdmin"
 import { getServerSession, getSessionWithRole } from "@/server/auth/session"
 
 export default async function InstitutionLayout({ children }: { children: ReactNode }) {
@@ -32,7 +33,10 @@ export default async function InstitutionLayout({ children }: { children: ReactN
 
   const userName = sessionWithRole.session.user.name || sessionWithRole.session.user.email?.split("@")[0] || "MedLab member"
   const userEmail = sessionWithRole.session.user.email || ""
-  const branding = await getInstitutionBranding(context)
+  const [branding, { data: ownProfile }] = await Promise.all([
+    getInstitutionBranding(context),
+    supabaseAdmin.from("profiles").select("avatar_url").eq("id", sessionWithRole.session.user.id).maybeSingle(),
+  ])
   const shellStyle = branding ? { "--institution-primary": branding.primaryColor, "--institution-accent": branding.accentColor } as CSSProperties : undefined
 
   return (
@@ -41,6 +45,7 @@ export default async function InstitutionLayout({ children }: { children: ReactN
       <InstitutionShell
         institutionName={context.institution.name}
         institutionLogoUrl={context.institution.logo_url || null}
+        user={{ name: userName, avatarUrl: ownProfile?.avatar_url ? String(ownProfile.avatar_url) : null }}
         role={context.membership.role as "INSTITUTION_ADMIN" | "EDUCATOR"}
         brandName={branding?.productName || null}
         brandLogoUrl={branding?.logoUrl || null}

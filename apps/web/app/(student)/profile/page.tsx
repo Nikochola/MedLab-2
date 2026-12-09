@@ -1,5 +1,7 @@
 "use client"
 
+import { ProfilePhotoEditor } from "@/components/profile/ProfilePhotoEditor"
+import { isUploadedPhoto } from "@/components/ui/user-avatar"
 import { useState, useMemo, useEffect, useCallback } from "react"
 import { createPortal } from "react-dom"
 import { useAuth } from "@/contexts/AuthContext"
@@ -424,6 +426,7 @@ export default function ProfilePage() {
   const [name, setName] = useState("")
   const [savingName, setSavingName] = useState(false)
   const [avatarConfig, setAvatarConfig] = useState<AvatarConfig | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [editorOpen, setEditorOpen] = useState(false)
   const [profileLoaded, setProfileLoaded] = useState(false)
 
@@ -483,7 +486,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user?.id) return
-    supabase.from("profiles").select("avatar_config, full_name").eq("id", user.id).single().then(({ data }) => {
+    supabase.from("profiles").select("avatar_config, avatar_url, full_name").eq("id", user.id).single().then(({ data }) => {
+      setPhotoUrl(isUploadedPhoto(data?.avatar_url) ? String(data?.avatar_url) : null)
       setName(data?.full_name || user.name || "")
       if (data?.avatar_config) {
         const c = data.avatar_config as Record<string, string>
@@ -515,7 +519,7 @@ export default function ProfilePage() {
     const url = buildAvatarUrl(config)
     const { error } = await supabase.from("profiles").update({ avatar_config: config, avatar_url: url }).eq("id", user.id)
     if (error) { toast.error("Failed to save avatar") } else {
-      setAvatarConfig(config); setEditorOpen(false); toast.success("Avatar saved"); refreshSession()
+      setAvatarConfig(config); setPhotoUrl(null); setEditorOpen(false); toast.success("Avatar saved"); refreshSession()
     }
   }
 
@@ -531,9 +535,9 @@ export default function ProfilePage() {
         <div className="flex items-start gap-6">
           <div className="relative flex-shrink-0">
             <div className="rounded-full overflow-hidden" style={{ width: 120, height: 120, backgroundColor: `#${avatarConfig.bgColor}` }}>
-              <img src={avatarUrl ?? undefined} alt="Avatar" width={120} height={120} style={{ display: "block" }} />
+              <img src={photoUrl || avatarUrl || undefined} alt="Avatar" width={120} height={120} style={{ display: "block", width: 120, height: 120, objectFit: "cover" }} />
             </div>
-            <button onClick={() => setEditorOpen(true)} className="absolute bottom-0 right-0 h-9 w-9 rounded-full flex items-center justify-center transition-colors"
+            <button onClick={() => setEditorOpen(true)} aria-label="Customize cartoon avatar" title="Customize cartoon avatar" className="absolute bottom-0 right-0 h-9 w-9 rounded-full flex items-center justify-center transition-colors"
               style={{ backgroundColor: "white", border: "1.5px solid #E8E6DF", boxShadow: "0 2px 4px rgba(0,0,0,0.08)" }}>
               <Pencil className="h-4 w-4" style={{ color: "#6B6A65" }} />
             </button>
@@ -544,6 +548,15 @@ export default function ProfilePage() {
             <p className="text-xs mt-0.5" style={{ color: "#9B9A94" }}>
               Joined {user?.createdAt ? new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "—"}
             </p>
+            <div className="mt-4">
+              <ProfilePhotoEditor
+                hideAvatar
+                name={name}
+                url={photoUrl}
+                fallbackUrl={avatarUrl}
+                onChange={(next) => { setPhotoUrl(isUploadedPhoto(next) ? next : null); refreshSession() }}
+              />
+            </div>
           </div>
         </div>
 

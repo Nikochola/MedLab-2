@@ -3,6 +3,7 @@
 // The student list for one class: search, sort, the educator who follows each student, and remove.
 
 import Link from "next/link"
+import { UserAvatar } from "@/components/ui/user-avatar"
 import { useMemo, useState } from "react"
 import { CaretDown, CaretUp, MagnifyingGlass, X } from "@phosphor-icons/react"
 
@@ -19,6 +20,7 @@ export type ClassStudentRow = {
   lastActive: string | null
   educatorUserId: string | null
   educatorName: string | null
+  avatarUrl?: string | null
 }
 
 type SortKey = "name" | "score" | "attempts" | "lastActive"
@@ -95,7 +97,7 @@ export function ClassStudentsTable({ courseId, rows, educators, canManage }: {
           {visible.map((row) => (
             <li key={row.userId} className={`grid gap-2 px-5 py-3 md:items-center md:gap-4 ${grid}`}>
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F6FA] text-sm font-semibold text-[#4A4A48]">{(row.name || row.email).slice(0, 1).toUpperCase()}</span>
+                <UserAvatar url={row.avatarUrl} name={row.name || row.email} size={36} />
                 <div className="min-w-0">
                   <Link href={`/institution/courses/${courseId}/students/${row.userId}`} className="block truncate text-sm font-semibold text-[#252521] hover:text-[#0066FF]">{row.name || row.email}</Link>
                   <p className="truncate text-xs text-[#8a8881]">{row.email}</p>

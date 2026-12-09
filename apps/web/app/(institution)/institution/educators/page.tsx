@@ -1,6 +1,7 @@
 import { ToastNotice } from "@/components/ui/toast-notice"
 import { FormSelect } from "@/components/ui/form-controls"
 import { EducatorClasses } from "@/components/institution/EducatorClasses"
+import { UserAvatar } from "@/components/ui/user-avatar"
 import { setClassEducator } from "@/server/institution/classWork"
 import { InviteEducatorDialog } from "@/components/institution/InviteEducatorDialog"
 import { revalidatePath } from "next/cache"
@@ -154,7 +155,7 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
                 {[...admins, ...educators].map((member) => (
                   <li key={member.userId} className="grid gap-3 px-5 py-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_180px] md:items-center md:gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EEF3FF] text-sm font-semibold text-[#0047CC]">{(member.name || member.email).replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, "").slice(0, 1).toUpperCase()}</span>
+                      <UserAvatar url={member.avatarUrl} name={member.name || member.email} size={36} />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-[#252521]">{member.name || member.email}{member.isYou ? <span className="ml-1.5 font-normal text-[#8a8881]">(you)</span> : null}</p>
                         <p className="truncate text-xs text-[#8a8881]">{member.email}</p>

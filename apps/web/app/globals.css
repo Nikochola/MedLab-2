@@ -389,3 +389,8 @@
     background-size: 16px 16px;
   }
 }
+
+/* Zoom slider in the profile photo editor: a white thumb with a blue ring instead of the browser default. */
+.photo-zoom::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 9999px; background: #fff; border: 2px solid #0066FF; box-shadow: 0 1px 3px rgba(14, 15, 18, 0.2); cursor: grab; }
+.photo-zoom::-moz-range-thumb { width: 14px; height: 14px; border-radius: 9999px; background: #fff; border: 2px solid #0066FF; box-shadow: 0 1px 3px rgba(14, 15, 18, 0.2); cursor: grab; }
+.photo-zoom::-moz-range-track { background: transparent; }

@@ -4,6 +4,8 @@ import { ArrowLeft } from "@phosphor-icons/react/dist/ssr"
 
 import { requireStarterPortalContext } from "@/server/institution"
 import { getStudentProfile } from "@/server/institution/educatorHome"
+import { supabaseAdmin } from "@/server/supabaseAdmin"
+import { UserAvatar } from "@/components/ui/user-avatar"
 
 // One student in one class: how they are doing, by competency, assignment and attempt.
 
@@ -44,6 +46,7 @@ export default async function StudentPage({ params }: { params: { courseId: stri
   const { context } = await requireStarterPortalContext(`/institution/courses/${params.courseId}/students/${params.studentId}`)
   const student = await getStudentProfile(context, params.courseId, params.studentId)
   if (!student) notFound()
+  const { data: photo } = await supabaseAdmin.from("profiles").select("avatar_url").eq("id", student.userId).maybeSingle()
 
   const change = student.firstScore !== null && student.recentScore !== null ? student.recentScore - student.firstScore : null
   const weakest = student.competencies.filter((item) => item.score !== null).sort((a, b) => (a.score as number) - (b.score as number))[0]
@@ -60,7 +63,7 @@ export default async function StudentPage({ params }: { params: { courseId: stri
       <Link href={`/institution/courses/${params.courseId}/students`} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77746d] hover:text-[#0E0F12]"><ArrowLeft size={15} /> All students</Link>
 
       <div className="mt-4 flex flex-wrap items-center gap-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF3FF] text-lg font-semibold text-[#0047CC]">{student.name.slice(0, 1).toUpperCase()}</span>
+        <UserAvatar url={photo?.avatar_url ? String(photo.avatar_url) : null} name={student.name} size={48} />
         <div className="min-w-0">
           <h2 className="text-[24px] font-semibold tracking-[-0.02em] text-[#0e0f12]">{student.name}</h2>
           <p className="text-sm text-[#8a8881]">{student.email}, last active {relative(student.lastActive).toLowerCase()}</p>
