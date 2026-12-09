@@ -12,7 +12,7 @@ async function getInstitutionBySlug(slug: string) {
   if (!hasSupabaseServiceRole) return null
   const { data, error } = await supabaseAdmin
     .from("institutions")
-    .select("id,name,slug,billing_plan,subdomain_enabled")
+    .select("id,name,slug,logo_url,billing_plan,subdomain_enabled")
     .eq("slug", slug)
     .maybeSingle()
   if (error || !data) return null
@@ -31,11 +31,13 @@ export default async function InstitutionLoginPage() {
   const slug = getInstitutionSubdomainSlug(host)
 
   let institutionName: string | undefined
+  let institutionLogoUrl: string | null = null
   let institutionBranding: { name?: string; logoUrl: string | null; primaryColor: string; accentColor: string; hideMedlabBranding: boolean } | null = null
   if (slug) {
     const institution = await getInstitutionBySlug(slug)
     if (!institution) notFound()
     institutionName = institution?.name ?? undefined
+    institutionLogoUrl = institution.logo_url ? String(institution.logo_url) : null
     institutionBranding = institution.branding ? { name: institution.branding.product_name ? String(institution.branding.product_name) : institutionName, logoUrl: institution.branding.logo_url ? String(institution.branding.logo_url) : null, primaryColor: String(institution.branding.primary_color || "#0066FF"), accentColor: String(institution.branding.accent_color || "#EEF3FF"), hideMedlabBranding: Boolean(institution.branding.hide_medlab_branding) } : null
     const session = await getServerSession()
     if (session?.user?.id) {
@@ -51,6 +53,7 @@ export default async function InstitutionLoginPage() {
       <LoginForm
         type="institution"
         institutionName={institutionName}
+        institutionLogoUrl={institutionLogoUrl}
         onSubdomain={Boolean(slug)}
         institutionBranding={institutionBranding}
       />

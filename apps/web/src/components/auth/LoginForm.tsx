@@ -22,11 +22,13 @@ function GoogleIcon() {
 export default function LoginForm({
     type,
     institutionName,
+    institutionLogoUrl,
     onSubdomain,
     institutionBranding,
 }: {
     type: "student" | "institution"
     institutionName?: string
+    institutionLogoUrl?: string | null
     onSubdomain?: boolean
     institutionBranding?: { name?: string; logoUrl: string | null; primaryColor: string; accentColor: string; hideMedlabBranding: boolean } | null
 }) {
@@ -144,15 +146,21 @@ export default function LoginForm({
             <div className="w-full max-w-[400px]">
                 {/* Logo */}
                 <div className="flex justify-center mb-10">
-                    {institutionBranding?.logoUrl ? <img src={institutionBranding.logoUrl} alt={institutionBranding.name || institutionName || "Institution"} className="max-h-12 max-w-[220px] object-contain" /> : institutionBranding?.name ? <span className="text-2xl font-semibold tracking-[-.04em] text-[#0e0f12]">{institutionBranding.name}</span> : <Image src="/images/logo_black.svg" alt="MedLab" width={110} height={22} priority />}
+                    {institutionBranding?.logoUrl ? <img src={institutionBranding.logoUrl} alt={institutionBranding.name || institutionName || "Institution"} className="max-h-12 max-w-[220px] object-contain" /> : institutionBranding?.name ? <span className="text-2xl font-semibold tracking-[-.04em] text-[#0e0f12]">{institutionBranding.name}</span> : institutionLogoUrl ? (
+                        <div className="flex items-center gap-4">
+                            <img src={institutionLogoUrl} alt={institutionName || "Institution"} className="max-w-[140px] object-contain" style={{ height: 44 }} />
+                            <span className="h-8 w-px bg-[#E8E6DF]" aria-hidden="true" />
+                            <Image src="/images/logo_black.svg" alt="MedLab" width={100} height={20} priority />
+                        </div>
+                    ) : <Image src="/images/logo_black.svg" alt="MedLab" width={110} height={22} priority />}
                 </div>
 
                 {/* Heading */}
                 <div className="text-center mb-8">
                     {institutionName ? (
                         <>
-                            <p className="text-xs font-semibold uppercase mb-2" style={{ letterSpacing: "0.14em", color: "#9B9A94" }}>
-                                Institution Portal
+                            <p className="text-[13px] font-medium mb-2" style={{ color: "#9B9A94" }}>
+                                MedLab portal
                             </p>
                             <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#0E0F12" }}>
                                 {institutionName}

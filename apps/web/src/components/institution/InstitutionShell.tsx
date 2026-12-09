@@ -69,6 +69,8 @@ function visible(items: NavEntry[], role: Role) {
 export type InstitutionShellProps = {
   children: ReactNode
   institutionName: string
+  /** The institution's own logo, from setup or Settings. Shown beside the MedLab logo. */
+  institutionLogoUrl?: string | null
   role: Role
   brandName?: string | null
   brandLogoUrl?: string | null
@@ -85,7 +87,15 @@ export function InstitutionShell(props: InstitutionShellProps) {
     ? <img src={props.brandLogoUrl} alt={props.brandName || props.institutionName} className="max-w-[170px] object-contain object-left" style={{ height: 28 }} />
     : props.brandName
       ? <span className="text-lg font-semibold tracking-[-.03em] text-[#0e0f12]">{props.brandName}</span>
-      : <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 20 }} />
+      : props.institutionLogoUrl
+        ? (
+          <span className="flex min-w-0 items-center gap-3">
+            <img src={props.institutionLogoUrl} alt={props.institutionName} className="max-w-[80px] shrink-0 object-contain object-left" style={{ height: 30 }} />
+            <span className="h-6 w-px shrink-0 bg-[#E8E6DF]" aria-hidden="true" />
+            <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 16 }} />
+          </span>
+        )
+        : <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 20 }} />
 
   return (
     <div

@@ -40,6 +40,7 @@ export default async function InstitutionLayout({ children }: { children: ReactN
       {branding?.faviconUrl ? <link rel="icon" href={branding.faviconUrl} /> : null}
       <InstitutionShell
         institutionName={context.institution.name}
+        institutionLogoUrl={context.institution.logo_url || null}
         role={context.membership.role as "INSTITUTION_ADMIN" | "EDUCATOR"}
         brandName={branding?.productName || null}
         brandLogoUrl={branding?.logoUrl || null}
