@@ -26,11 +26,11 @@ import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { completeInstitutionOnboarding } from "@/server/institution/onboarding"
 import {
   activateInstitutionSetupAccountAction,
   checkInstitutionWorkspaceSlugAvailabilityAction,
   sendInstitutionSetupVerificationCodeAction,
+  completeInstitutionOnboardingAction,
   validateInstitutionBillingCodeAction
 } from "@/server/actions/institutionAccess"
 
@@ -243,7 +243,8 @@ export function InstitutionOnboardingWizard(input: {
     if (!input.setupLink) return
     setIsSendingCode(true)
     try {
-      await sendInstitutionSetupVerificationCodeAction(input.setupLink.token)
+      const sent = await sendInstitutionSetupVerificationCodeAction(input.setupLink.token)
+      if (!sent.ok) throw new Error(sent.error)
       setVerificationSent(true)
       toast.success(`Verification code sent to ${input.setupLink.workEmail}`)
     } catch (error) {
@@ -259,7 +260,9 @@ export function InstitutionOnboardingWizard(input: {
     if (validationError) { toast.error(validationError); return }
     setIsActivatingAccount(true)
     try {
-      const result = await activateInstitutionSetupAccountAction({ token: input.setupLink.token, fullName: accountName, password: accountPassword, verificationCode })
+      const activated = await activateInstitutionSetupAccountAction({ token: input.setupLink.token, fullName: accountName, password: accountPassword, verificationCode })
+      if (!activated.ok) throw new Error(activated.error)
+      const result = activated.data
       const signInResult = await supabase.auth.signInWithPassword({ email: result.email, password: accountPassword })
       if (signInResult.error) throw new Error(signInResult.error.message)
       setAccountReady(true)
@@ -276,7 +279,9 @@ export function InstitutionOnboardingWizard(input: {
   async function applyBillingCode() {
     if (!billingCode.trim()) { setBillingCodeState(null); return }
     try {
-      const result = await validateInstitutionBillingCodeAction(billingCode, billingPlan)
+      const checked = await validateInstitutionBillingCodeAction(billingCode, billingPlan)
+      if (!checked.ok) throw new Error(checked.error)
+      const result = checked.data
       if (!result) { setBillingCodeState({ valid: false, message: "Code not found or not valid for this plan." }); return }
       setBillingCodeState({ valid: true, message: result.waives_card ? "Code accepted. Card requirement waived." : "Code accepted.", waivesCard: result.waives_card })
     } catch (error) {
@@ -318,7 +323,7 @@ export function InstitutionOnboardingWizard(input: {
     setIsLaunching(true)
     startTransition(async () => {
       try {
-        const result = await completeInstitutionOnboarding({
+        const finished = await completeInstitutionOnboardingAction({
           institutionName, institutionType, countryRegion,
           estimatedStudents: estimatedStudents ? Number(estimatedStudents) : null,
           logoUrl: logoUrl || null, workspaceSlug, billingPlan, billingInterval,
@@ -329,6 +334,8 @@ export function InstitutionOnboardingWizard(input: {
           accessRequestId: input.setupLink?.requestId || null,
           pendingTeamInvites: skipInvites ? [] : teamInvites.filter((invite) => invite.name.trim() && invite.email.trim()).map((invite) => ({ name: invite.name.trim(), email: invite.email.trim().toLowerCase(), role: invite.role }))
         })
+        if (!finished.ok) throw new Error(finished.error)
+        const result = finished.data
         router.push(result.redirectTo)
         router.refresh()
       } catch (error) {

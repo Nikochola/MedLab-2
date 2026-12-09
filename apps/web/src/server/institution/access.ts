@@ -924,7 +924,8 @@ export async function sendInstitutionSetupVerificationCode(token: string) {
     throw new Error(emailResult.error || "Failed to send verification code.")
   }
 
-  await createInstitutionRequestEvent({
+  // Links made directly from the admin page have no request, so there is no history to add to.
+  if (setupLink.request_id) await createInstitutionRequestEvent({
     requestId: setupLink.request_id,
     eventType: "verification_code_sent",
     channel: "email",
