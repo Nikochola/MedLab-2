@@ -1,5 +1,6 @@
 import { ToastNotice } from "@/components/ui/toast-notice"
 import { FormSelect } from "@/components/ui/form-controls"
+import { EducatorClasses } from "@/components/institution/EducatorClasses"
 import { setClassEducator } from "@/server/institution/classWork"
 import { InviteEducatorDialog } from "@/components/institution/InviteEducatorDialog"
 import { revalidatePath } from "next/cache"
@@ -143,8 +144,8 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
       ) : (
         <div className="space-y-8">
           {team.length ? (
-            <section aria-label="Your team" className="overflow-hidden rounded-[16px] border-[1.5px] border-[#E8E6DF]">
-              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_180px] gap-4 border-b border-[#EFEDE7] bg-[#FAFAF9] px-5 py-2.5 text-xs font-medium text-[#8a8881] md:grid">
+            <section aria-label="Your team" className="rounded-[16px] border-[1.5px] border-[#E8E6DF]">
+              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_180px] gap-4 rounded-t-[15px] border-b border-[#EFEDE7] bg-[#FAFAF9] px-5 py-2.5 text-xs font-medium text-[#8a8881] md:grid">
                 <span>Person</span><span>Classes</span><span className="text-right">Students they follow</span><span>Role</span>
               </div>
               <ul className="divide-y divide-[#EFEDE7]">
@@ -157,35 +158,13 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
                         <p className="truncate text-xs text-[#8a8881]">{member.email}</p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {member.courses.map((course) => (
-                        <span key={course.id} className="inline-flex items-center rounded-full bg-[#F4F6FA] text-xs font-medium text-[#4A4A48]">
-                          <a href={`/institution/courses/${course.id}`} className="py-1 pl-2.5 pr-1 hover:text-[#0047CC]">{course.name}</a>
-                          <form action={classAction}>
-                            <input type="hidden" name="user_id" value={member.userId} />
-                            <input type="hidden" name="course_id" value={course.id} />
-                            <input type="hidden" name="teaches" value="0" />
-                            <button aria-label={`Remove ${member.name || member.email} from ${course.name}`} title="Remove from class" className="mr-1 flex h-5 w-5 items-center justify-center rounded-full text-[#9B9A94] hover:bg-[#FDF0F0] hover:text-[#B42318]">
-                              <svg width="8" height="8" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M1 1l6 6M7 1L1 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-                            </button>
-                          </form>
-                        </span>
-                      ))}
-                      {!member.courses.length ? <span className="text-xs text-[#8a8881]">{member.role === "INSTITUTION_ADMIN" ? "Not teaching a class" : "No classes yet"}</span> : null}
-                      {courseOptions.some((course) => !member.courses.some((taught) => taught.id === course.id)) ? (
-                        <form action={classAction} className="w-full max-w-[220px]">
-                          <input type="hidden" name="user_id" value={member.userId} />
-                          <input type="hidden" name="teaches" value="1" />
-                          <FormSelect
-                            name="course_id"
-                            submitOnChange
-                            placeholder="Add to class"
-                            ariaLabel={`Add ${member.name || member.email} to a class`}
-                            options={courseOptions.filter((course) => !member.courses.some((taught) => taught.id === course.id)).map((course) => ({ value: course.id, label: course.name }))}
-                          />
-                        </form>
-                      ) : null}
-                    </div>
+                    <EducatorClasses
+                      userId={member.userId}
+                      personName={member.name || member.email}
+                      classes={member.courses}
+                      available={courseOptions.filter((course) => !member.courses.some((taught) => taught.id === course.id))}
+                      action={classAction}
+                    />
                     <p className="text-sm tabular-nums text-[#4A4A48] md:text-right">{member.assignedStudentCount}</p>
                     <div>
                       {member.isYou ? (
