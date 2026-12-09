@@ -142,7 +142,7 @@ export default function LoginForm({
     const showGoogleOAuth = false && !onSubdomain;
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: institutionBranding?.accentColor || "#F8F7F2" }}>
+        <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: institutionBranding?.accentColor || "#FFFFFF" }}>
             <div className="w-full max-w-[400px]">
                 {/* Logo */}
                 <div className="flex justify-center mb-10">
@@ -159,9 +159,6 @@ export default function LoginForm({
                 <div className="text-center mb-8">
                     {institutionName ? (
                         <>
-                            <p className="text-[13px] font-medium mb-2" style={{ color: "#9B9A94" }}>
-                                MedLab portal
-                            </p>
                             <h1 className="text-2xl font-semibold tracking-tight" style={{ color: "#0E0F12" }}>
                                 {institutionName}
                             </h1>

@@ -84,7 +84,7 @@ function StudentSignupForm() {
 
     if (!signupOpen) {
         return (
-            <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F8F7F2" }}>
+            <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#FFFFFF" }}>
                 <div className="w-full max-w-[400px] text-center">
                     <div className="flex justify-center mb-10">
                         <img src="/images/logo_black.svg" alt="MedLab" style={{ height: 22 }} />
@@ -111,7 +111,7 @@ function StudentSignupForm() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F8F7F2" }}>
+        <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#FFFFFF" }}>
             <div className="w-full max-w-[400px]">
                 {/* Logo */}
                 <div className="flex justify-center mb-10">
@@ -237,7 +237,7 @@ function StudentSignupForm() {
 
 export default function StudentSignupPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: "#F8F7F2" }} />}>
+        <Suspense fallback={<div className="min-h-screen" style={{ backgroundColor: "#FFFFFF" }} />}>
             <StudentSignupForm />
         </Suspense>
     );
