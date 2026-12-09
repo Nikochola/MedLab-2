@@ -1,14 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useFormStatus } from "react-dom"
 import { Plus } from "lucide-react"
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { FormSelect } from "@/components/ui/form-controls"
 
-function Submit() {
+// Closes the window once the send finishes, so the result message behind it shows.
+function Submit({ onDone }: { onDone: () => void }) {
   const { pending } = useFormStatus()
+  const wasPending = useRef(false)
+  useEffect(() => {
+    if (wasPending.current && !pending) onDone()
+    wasPending.current = pending
+  }, [pending, onDone])
   return <button className="institution-button-primary" disabled={pending}>{pending ? "Sending…" : "Send invitation"}</button>
 }
 
@@ -46,7 +52,7 @@ export function InviteEducatorDialog({ action, courses, label = "Invite educator
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setOpen(false)} className="institution-button-secondary">Cancel</button>
-              <Submit />
+              <Submit onDone={() => setOpen(false)} />
             </div>
           </form>
         </DialogContent>

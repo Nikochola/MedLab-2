@@ -4,12 +4,11 @@
 // It hides itself after a few seconds and removes its query parameter, so a reload doesn't show it again.
 
 import { useEffect, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { CheckCircle, WarningCircle, X } from "@phosphor-icons/react"
 
 export function ToastNotice({ message, tone = "success", param = "status" }: { message: string; tone?: "success" | "error"; param?: string | string[] }) {
   const [visible, setVisible] = useState(true)
-  const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -19,7 +18,9 @@ export function ToastNotice({ message, tone = "success", param = "status" }: { m
     const params = new URLSearchParams(searchParams?.toString())
     for (const key of Array.isArray(param) ? param : [param]) params.delete(key)
     const query = params.toString()
-    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false })
+    // Change the address without a router navigation: a navigation re-renders the page without the
+    // parameter, which removed this notice almost as soon as it appeared.
+    window.history.replaceState(window.history.state, "", `${pathname}${query ? `?${query}` : ""}`)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message])

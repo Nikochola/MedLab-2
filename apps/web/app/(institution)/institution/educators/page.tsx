@@ -19,7 +19,7 @@ import {
   revokeInstitutionInvite
 } from "@/server/institution"
 
-export default async function InstitutionEducatorsPage({ searchParams }: { searchParams?: { status?: string } }) {
+export default async function InstitutionEducatorsPage({ searchParams }: { searchParams?: { status?: string; reason?: string } }) {
   const { context } = await requireStarterPortalContext("/institution/educators")
   if (context.membership.role !== "INSTITUTION_ADMIN") redirect("/institution/overview")
 
@@ -45,18 +45,40 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     "use server"
     const { context: actionContext, sessionWithRole: actionSession } = await requireStarterPortalContext("/institution/educators")
     if (actionContext.membership.role !== "INSTITUTION_ADMIN") throw new Error("Not authorized")
-    const courseId = String(formData.get("course_id") || "")
+    // The class picker keeps its value in a hidden field, so "no class chosen" arrives as "".
+    const courseId = String(formData.get("course_id") || "").trim() || null
     const name = String(formData.get("name") || "").trim()
-    const email = String(formData.get("email") || "").trim()
-    const summary = await inviteMembers({
-      institutionId: actionContext.institution.id,
-      courseId,
-      invitedByUserId: actionSession.session.user.id,
-      role: "EDUCATOR",
-      rows: [{ email, name, metadata: { name } }]
-    })
+    const email = String(formData.get("email") || "").trim().toLowerCase()
+    if (!courseId) redirect("/institution/educators?status=not-sent&reason=no-class")
+
+    // Someone already on the team doesn't need an invitation: put them in the class directly.
+    const teamMember = (await listInstitutionStaff(actionContext)).find((member) => member.email.toLowerCase() === email)
+    if (teamMember) {
+      await setClassEducator(actionContext, { userId: teamMember.userId, courseId, teaches: true })
+      revalidatePath("/institution/educators")
+      redirect("/institution/educators?status=class-added")
+    }
+
+    let summary: Awaited<ReturnType<typeof inviteMembers>> | null = null
+    try {
+      summary = await inviteMembers({
+        institutionId: actionContext.institution.id,
+        courseId,
+        invitedByUserId: actionSession.session.user.id,
+        role: "EDUCATOR",
+        rows: [{ email, name, metadata: { name } }]
+      })
+    } catch (error) {
+      console.error("[educators] invite failed", error)
+    }
     revalidatePath("/institution/educators")
-    redirect(`/institution/educators?status=${summary.invited_count ? "invited" : "not-sent"}`)
+    if (summary?.invited_count) redirect("/institution/educators?status=invited")
+    const reason = summary?.results[0]?.reason || ""
+    const code = /already active in this course/i.test(reason) ? "already-in-class"
+      : /pending invite/i.test(reason) ? "already-invited"
+      : /invalid email/i.test(reason) ? "bad-email"
+      : "unknown"
+    redirect(`/institution/educators?status=not-sent&reason=${code}`)
   }
 
   async function setRoleAction(formData: FormData) {
@@ -108,7 +130,7 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
 
   const statusCopy: Record<string, string> = {
     invited: "Educator invitation sent.",
-    "not-sent": "The invitation was not sent. Check for an existing invite or email delivery error.",
+    "not-sent": "The invitation wasn't sent. Try again, or email hello@medlabinteractive.com if it keeps happening.",
     resent: "A new invitation link was sent.",
     revoked: "Invitation cancelled.",
     "made-admin": "They're now a co-administrator.",
@@ -118,6 +140,13 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
     "class-added": "Added to the class.",
     "class-removed": "Removed from the class.",
     "class-failed": "That class change didn't go through. Try again."
+  }
+
+  const notSentReasons: Record<string, string> = {
+    "no-class": "Choose a class for the educator, then send the invitation.",
+    "already-in-class": "They already teach that class.",
+    "already-invited": "They already have an invitation for that class. Use Resend below to send it again.",
+    "bad-email": "That email address doesn't look right. Check it and try again.",
   }
 
   const formatDate = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
@@ -136,7 +165,7 @@ export default async function InstitutionEducatorsPage({ searchParams }: { searc
         {showEmptyState ? null : <InviteEducatorDialog action={inviteEducatorAction} courses={courseOptions} />}
       </header>
 
-      {searchParams?.status && statusCopy[searchParams.status] ? <ToastNotice message={statusCopy[searchParams.status]} tone={/not|fail|error|last-admin/i.test(searchParams.status) ? "error" : "success"} /> : null}
+      {searchParams?.status && statusCopy[searchParams.status] ? <ToastNotice message={(searchParams.status === "not-sent" && searchParams.reason && notSentReasons[searchParams.reason]) || statusCopy[searchParams.status]} tone={/not|fail|error|last-admin/i.test(searchParams.status) ? "error" : "success"} param={["status", "reason"]} /> : null}
 
       {showEmptyState ? (
         <section className="rounded-[20px] bg-[#F4F6FA] px-6 py-16 text-center">
